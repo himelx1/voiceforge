@@ -1728,7 +1728,7 @@
         return false;
       }
       try {
-        const r = await fetch(`${base}/health`, { method: 'GET' });
+        const r = await fetch(`${base}/health`, { headers: { 'ngrok-skip-browser-warning': 'true' } }, { method: 'GET' });
         const d = await r.json();
         if (d.engine === 'kokoro-82m') {
           document.getElementById('sideEngineTitle').textContent = `Kokoro-82M · ${d.gpus || 1} GPU`;
@@ -1785,7 +1785,7 @@ function pollActiveJob(jobId, meta) {
       const base = state.serverUrl.replace(/\/+$/, '');
       pollTimer = setInterval(async () => {
         try {
-          const r = await fetch(`${base}/jobs/${jobId}`);
+          const r = await fetch(`${base}/jobs/${jobId}`, { headers: { 'ngrok-skip-browser-warning': 'true' } });
           if (r.status === 404) {
             clearInterval(pollTimer);
             saveJSON('vf2_active_job', null);
@@ -1805,7 +1805,7 @@ function pollActiveJob(jobId, meta) {
             clearInterval(pollTimer);
             saveJSON('vf2_active_job', null);
             document.getElementById('genBtnText').textContent = 'Generate speech';
-            const ar = await fetch(`${base}/jobs/${jobId}/audio`);
+            const ar = await fetch(`${base}/jobs/${jobId}/audio`, { headers: { 'ngrok-skip-browser-warning': 'true' } });
             const blob = await ar.blob();
             const hId = 'h_' + Date.now();
             await saveAudioBlob(hId, blob);
@@ -1836,7 +1836,7 @@ function pollActiveJob(jobId, meta) {
       }, 900);
     }
 
-    async function submitKokoroJob(payload, meta) {
+    async function runCachedPreview(ev.currentTarget, payload, meta) {
       const base = (state.serverUrl || '').trim().replace(/\/+$/, '');
       if (!base) {
         // Fallback preview when no Kaggle server is connected
@@ -1848,7 +1848,7 @@ function pollActiveJob(jobId, meta) {
         document.getElementById('dockSub').textContent = 'Sending locked voice tensor...';
         const r = await fetch(`${base}/jobs`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true' },
           body: JSON.stringify(payload)
         });
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
