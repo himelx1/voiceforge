@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ElevenStudio — Personal Voice Design</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #fdfcfc;
+      --bg-white: #ffffff;
+      --bg-subtle: #f5f3f1;
+      --bg-hover: #efece9;
+      --ink: #0f0f10;
+      --ink-secondary: #525252;
+      --ink-muted: #777169;
+      --border: #e7e5e4;
+      --border-soft: #efefef;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-white);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 13.5px;
+      letter-spacing: 0.008em;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-display {
+      font-family: 'DM Sans', 'Inter', sans-serif;
+      font-weight: 300;
+      letter-spacing: -0.025em;
+    }
+    .font-mono-ui {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    /* Authentic ElevenLabs minimalist black & hairline pills */
+    .btn-primary {
+      background: #0f0f10;
+      color: #ffffff;
+      border-radius: 9999px;
+      font-weight: 500;
+      transition: background 140ms ease, transform 100ms ease;
+    }
+    .btn-primary:hover { background: #262628; }
+    .btn-primary:active { transform: scale(0.985); }
+
+    .btn-outline {
+      background: #ffffff;
+      color: #0f0f10;
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      font-weight: 500;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+      transition: background 140ms ease;
+    }
+    .btn-outline:hover { background: var(--bg-subtle); }
+
+    .btn-soft {
+      background: var(--bg-subtle);
+      color: #0f0f10;
+      border-radius: 9999px;
+      font-weight: 500;
+      transition: background 140ms ease;
+    }
+    .btn-soft:hover { background: var(--bg-hover); }
+
+    /* Crisp sidebar item */
+    .side-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      transition: background 120ms ease, color 120ms ease;
+      cursor: pointer;
+    }
+    .side-item:hover { background: var(--bg-subtle); color: var(--ink); }
+    .side-item.active {
+      background: var(--bg-subtle);
+      color: var(--ink);
+    }
+
+    /* ElevenLabs-style thin slider with dynamic fill via inline gradient */
+    input[type="range"].el-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 9999px;
+      background: #e5e3df;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].el-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #0f0f10;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.32);
+      cursor: pointer;
+      transition: transform 100ms ease;
+    }
+    input[type="range"].el-range::-webkit-slider-thumb:hover { transform: scale(1.16); }
+    input[type="range"].el-range::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #0f0f10;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.32);
+      cursor: pointer;
+    }
+
+    /* Swirling ElevenLabs-like orb container */
+    .voice-orb {
+      border-radius: 9999px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.08);
+      display: inline-block;
+    }
+
+    /* Bottom player animated equalizer */
+    .eq-bar {
+      width: 2.5px;
+      border-radius: 9999px;
+      background: #0f0f10;
+      opacity: 0.35;
+    }
+    @keyframes eqDance {
+      0%, 100% { transform: scaleY(0.35); opacity: 0.45; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+    .eq-active .eq-bar { animation: eqDance 0.85s ease-in-out infinite; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .tab-underline {
+      position: relative;
+      color: var(--ink-muted);
+      font-weight: 500;
+      padding: 12px 0;
+      font-size: 13px;
+      cursor: pointer;
+      transition: color 120ms ease;
+    }
+    .tab-underline.active { color: var(--ink); }
+    .tab-underline.active::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; bottom: -1px;
+      height: 1.5px;
+      background: #0f0f10;
+    }
+
+    /* Crisp card */
+    .studio-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .studio-card:hover {
+      border-color: #d4d1cd;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+  </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden bg-white">
+
+  <div class="flex flex-1 min-h-0 overflow-hidden">
+
+    <!-- Mobile Overlay -->
+    <div id="sidebarOverlay" class="fixed inset-0 bg-black/25 z-40 hidden lg:hidden"></div>
+
+    <!-- Left Sidebar (ElevenLabs exact clean rail) -->
+    <aside id="sidebar" class="fixed lg:static top-0 left-0 h-full w-[232px] bg-[#fdfcfc] border-r border-[#efefef] z-50 flex flex-col shrink-0 transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <!-- Brand Header -->
+      <div class="h-14 px-4 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-6 h-6">
+            <span class="flex gap-[3px]">
+              <span class="w-[3.5px] h-4 bg-[#0f0f10] rounded-[1px]"></span>
+              <span class="w-[3.5px] h-4 bg-[#0f0f10] rounded-[1px]"></span>
+            </span>
+          </span>
+          <span class="font-display text-[17px] font-medium tracking-tight text-[#0f0f10]">VoiceForge</span>
+        </div>
+        <button id="closeSidebarBtn" class="lg:hidden p-1.5 rounded-lg hover:bg-[#f5f3f1]" aria-label="Close sidebar">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Nav Sections -->
+      <div class="flex-1 overflow-y-auto px-2.5 py-1 space-y-5">
+        <nav class="space-y-0.5">
+          <button class="side-item" data-view="library">
+            <i data-lucide="audio-waveform" class="w-4 h-4"></i>
+            <span>Voices</span>
+            <span id="sideVoiceCount" class="ml-auto text-[11px] text-[#777169] font-mono-ui">0</span>
+          </button>
+          <button class="side-item active" data-view="tts">
+            <i data-lucide="message-square-text" class="w-4 h-4"></i>
+            <span>Text to Speech</span>
+          </button>
+          <button class="side-item" data-view="design">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>Voice Design</span>
+          </button>
+          <button class="side-item" data-view="history">
+            <i data-lucide="clock" class="w-4 h-4"></i>
+            <span>History</span>
+            <span id="sideHistoryCount" class="ml-auto text-[11px] text-[#777169] font-mono-ui">0</span>
+          </button>
+        </nav>
+
+        <div>
+          <div class="px-2.5 mb-1 text-[10.5px] font-semibold uppercase tracking-wider text-[#9c968f]">Personal Engine</div>
+          <nav class="space-y-0.5">
+            <button class="side-item" data-view="settings">
+              <i data-lucide="cpu" class="w-4 h-4"></i>
+              <span>Kaggle Server</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Compact Bottom Personal Session Status -->
+      <div class="p-3 border-t border-[#efefef]">
+        <button id="sideStatusCard" class="w-full p-2.5 rounded-xl bg-white border border-[#e7e5e4] hover:bg-[#f5f3f1] transition flex items-center gap-2.5 text-left">
+          <span class="w-2 h-2 rounded-full bg-[#16a34a] shrink-0"></span>
+          <div class="min-w-0 flex-1">
+            <div id="sideEngineTitle" class="text-[12px] font-medium text-[#0f0f10] truncate">Kokoro-82M Ready</div>
+            <div id="sideEngineSub" class="text-[10.5px] text-[#777169] truncate">12h personal · Browser preview</div>
+          </div>
+          <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-[#777169] shrink-0"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-white">
+
+      <!-- Top Breadcrumb Header (Matches ElevenLabs Studio minimal 56px bar) -->
+      <header class="h-14 px-4 lg:px-6 border-b border-[#efefef] flex items-center justify-between shrink-0 bg-white">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="mobileMenuBtn" class="lg:hidden p-2 -ml-2 rounded-lg hover:bg-[#f5f3f1]" aria-label="Menu">
+            <i data-lucide="menu" class="w-4 h-4"></i>
+          </button>
+          <span id="headerTitle" class="text-[14px] font-semibold text-[#0f0f10] truncate">Text to Speech</span>
+          <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-[#f5f3f1] text-[11px] font-medium text-[#525252]">English</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="topDesignBtn" class="btn-soft px-3 py-1.5 text-[12.5px] flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Design voice</span>
+            <span class="sm:hidden">New</span>
+          </button>
+          <button id="topExportBtn" class="btn-outline px-3 py-1.5 text-[12.5px] hidden sm:flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Backup</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: TEXT TO SPEECH (ElevenLabs authentic split pane) -->
+      <section id="view-tts" class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+
+        <!-- Left Seamless Script Composer -->
+        <div class="flex-1 flex flex-col min-w-0 min-h-0 bg-white">
+          <div class="flex-1 overflow-y-auto px-5 sm:px-8 lg:px-12 pt-6 pb-4">
+            <textarea
+              id="ttsInput"
+              class="w-full h-full min-h-[220px] resize-none outline-none bg-transparent text-[15.5px] sm:text-[16px] leading-[1.72] text-[#0f0f10] placeholder-[#a8a29e]"
+              placeholder="Start typing here or paste any English text you want to turn into lifelike speech..."
+            >Good evening, and welcome back. In the quiet glow of the studio, every pause, breath, and inflection turns plain words into a voice that feels genuinely human. Pick any voice from your library, or blend a brand-new one in seconds.</textarea>
+          </div>
+
+          <!-- Sample Chips & Composer Footer Bar (ElevenLabs style) -->
+          <div class="px-5 sm:px-8 lg:px-12 pb-4 pt-2 border-t border-[#f3f2f0] bg-white space-y-3 shrink-0">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <span class="text-[11.5px] text-[#777169] mr-1 shrink-0">Get started with</span>
+              <button class="sample-pill px-2.5 py-1 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#f5f3f1] text-[11.5px] font-medium shrink-0 transition" data-sample="story">Narrate a story</button>
+              <button class="sample-pill px-2.5 py-1 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#f5f3f1] text-[11.5px] font-medium shrink-0 transition" data-sample="podcast">Record a podcast</button>
+              <button class="sample-pill px-2.5 py-1 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#f5f3f1] text-[11.5px] font-medium shrink-0 transition" data-sample="youtube">YouTube intro</button>
+              <button class="sample-pill px-2.5 py-1 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#f5f3f1] text-[11.5px] font-medium shrink-0 transition" data-sample="news">News bulletin</button>
+              <button id="clearTextBtn" class="ml-auto px-2 py-1 text-[11.5px] text-[#777169] hover:text-[#0f0f10] shrink-0">Clear</button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <!-- Active Voice Pill -->
+              <button id="composerVoiceBtn" class="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border border-[#e7e5e4] hover:bg-[#f5f3f1] transition max-w-[220px]">
+                <span id="composerOrbHost" class="voice-orb w-6 h-6"></span>
+                <span id="composerVoiceName" class="text-[13px] font-medium text-[#0f0f10] truncate">Aria</span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#777169] shrink-0"></i>
+              </button>
+
+              <!-- Char Count + Primary Generate Pill -->
+              <div class="flex items-center gap-3 ml-auto">
+                <div class="text-[11.5px] text-[#777169] hidden sm:flex items-center gap-2.5">
+                  <span><span id="charCount" class="font-mono-ui text-[#0f0f10]">0</span> chars</span>
+                  <span class="text-[#d4d1cd]">|</span>
+                  <span>~<span id="estDurLabel" class="font-mono-ui text-[#0f0f10]">0s</span></span>
+                  <span class="text-[#d4d1cd]">|</span>
+                  <span>T4×2: <span id="estGenLabel" class="font-mono-ui text-[#0f0f10]">&lt;1s</span></span>
+                </div>
+                <button id="generateBtn" class="btn-primary px-5 py-2 text-[13.5px] flex items-center gap-2">
+                  <span id="genBtnText">Generate speech</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Inspector Drawer (Settings | History tabs like ElevenLabs) -->
+        <aside class="w-full lg:w-[340px] border-t lg:border-t-0 lg:border-l border-[#efefef] bg-white flex flex-col shrink-0 max-h-[45vh] lg:max-h-none overflow-hidden">
+          <div class="px-5 border-b border-[#efefef] flex items-center gap-6 shrink-0">
+            <button id="inspTabSettings" class="tab-underline active" data-itab="settings">Settings</button>
+            <button id="inspTabHistory" class="tab-underline" data-itab="history">History</button>
+          </div>
+
+          <!-- Inspector Settings Body -->
+          <div id="inspSettings" class="flex-1 overflow-y-auto px-5 py-3 space-y-3.5">
+            <!-- Voice Selector Card -->
+            <div class="space-y-1.5">
+              <div class="text-[12px] font-medium text-[#525252]">Voice</div>
+              <button id="inspVoiceCard" class="w-full studio-card p-2.5 flex items-center gap-3 text-left">
+                <span id="inspOrbHost" class="voice-orb w-9 h-9"></span>
+                <div class="min-w-0 flex-1">
+                  <div id="inspVoiceName" class="text-[13.5px] font-medium text-[#0f0f10] truncate">Aria</div>
+                  <div id="inspVoiceMeta" class="text-[11.5px] text-[#777169] truncate">Narrator · American</div>
+                </div>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-[#777169] shrink-0"></i>
+              </button>
+            </div>
+
+            <!-- Model Card -->
+            <div class="space-y-1.5">
+              <div class="text-[12px] font-medium text-[#525252]">Model</div>
+              <div class="studio-card p-3 flex items-center justify-between bg-[#fdfcfc]">
+                <div>
+                  <div class="text-[13px] font-semibold text-[#0f0f10] flex items-center gap-1.5">
+                    Kokoro-82M
+                    <span class="px-1.5 py-0.5 rounded bg-[#f5f3f1] text-[10px] font-medium text-[#525252]">v1.0</span>
+                  </div>
+                  <div class="text-[11.5px] text-[#777169] mt-0.5">High-speed human-like English</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full border border-[#e7e5e4] text-[10.5px] font-medium">24 kHz</span>
+              </div>
+            </div>
+
+            <!-- Precision Voice Controls -->
+            <div class="space-y-2.5 pt-0.5">
+              <div>
+                <div class="flex justify-between items-center text-[12px] mb-1">
+                  <span class="font-medium text-[#0f0f10]">Speed</span>
+                  <span id="lblSpeed" class="font-mono-ui text-[11px] text-[#777169]">1.00×</span>
+                </div>
+                <input id="slSpeed" type="range" min="0.7" max="1.4" step="0.02" value="1.0" class="el-range" />
+                <div class="flex justify-between text-[10.5px] text-[#9c968f] mt-1"><span>Slower</span><span>Faster</span></div>
+              </div>
+
+              <div>
+                <div class="flex justify-between items-center text-[12px] mb-1">
+                  <span class="font-medium text-[#0f0f10]">Pitch</span>
+                  <span id="lblPitch" class="font-mono-ui text-[11px] text-[#777169]">1.00×</span>
+                </div>
+                <input id="slPitch" type="range" min="0.7" max="1.35" step="0.01" value="1.0" class="el-range" />
+                <div class="flex justify-between text-[10.5px] text-[#9c968f] mt-1"><span>Deeper</span><span>Higher</span></div>
+              </div>
+
+              <div>
+                <div class="flex justify-between items-center text-[12px] mb-1">
+                  <span class="font-medium text-[#0f0f10]">Warmth</span>
+                  <span id="lblWarmth" class="font-mono-ui text-[11px] text-[#777169]">60%</span>
+                </div>
+                <input id="slWarmth" type="range" min="0" max="100" step="1" value="60" class="el-range" />
+                <div class="flex justify-between text-[10.5px] text-[#9c968f] mt-1"><span>Crisp</span><span>Warm</span></div>
+              </div>
+
+              <div>
+                <div class="flex justify-between items-center text-[12px] mb-1">
+                  <span class="font-medium text-[#0f0f10]">Stability</span>
+                  <span id="lblStability" class="font-mono-ui text-[11px] text-[#777169]">72%</span>
+                </div>
+                <input id="slStability" type="range" min="20" max="100" step="1" value="72" class="el-range" />
+                <div class="flex justify-between text-[10.5px] text-[#9c968f] mt-1"><span>More variable</span><span>More stable</span></div>
+              </div>
+
+              <div>
+                <div class="flex justify-between items-center text-[12px] mb-1">
+                  <span class="font-medium text-[#0f0f10]">Sentence Pause</span>
+                  <span id="lblPause" class="font-mono-ui text-[11px] text-[#777169]">320 ms</span>
+                </div>
+                <input id="slPause" type="range" min="100" max="900" step="20" value="320" class="el-range" />
+              </div>
+            </div>
+
+            <!-- Output Format Toggle -->
+            <div class="pt-2.5 border-t border-[#efefef] space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[12px] font-medium text-[#0f0f10]">Output format</span>
+                <button id="resetBtn" class="text-[11.5px] text-[#777169] hover:text-[#0f0f10] flex items-center gap-1 transition">
+                  <i data-lucide="rotate-ccw" class="w-3 h-3"></i> Reset values
+                </button>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#f5f3f1] rounded-lg">
+                <button class="fmt-pill py-1.5 rounded-md text-[12px] font-medium bg-white shadow-sm text-[#0f0f10]" data-fmt="mp3">MP3 · 96k</button>
+                <button class="fmt-pill py-1.5 rounded-md text-[12px] font-medium text-[#777169]" data-fmt="wav">WAV · 24k</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inspector Quick History Body -->
+          <div id="inspHistory" class="hidden flex-1 overflow-y-auto px-4 py-3 space-y-2"></div>
+        </aside>
+      </section>
+
+      <!-- VIEW 2: VOICE DESIGN LAB -->
+      <section id="view-design" class="hidden flex-1 overflow-y-auto bg-[#fdfcfc] px-5 sm:px-8 py-6">
+        <div class="max-w-5xl mx-auto space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <h1 class="font-display text-[32px] leading-tight text-[#0f0f10]">Voice Design</h1>
+              <p class="text-[13.5px] text-[#777169] mt-1">Blend Kokoro-82M speaker vectors to create your own unique English voice—each gets an auto-generated swirling orb avatar and name.</p>
+            </div>
+            <button id="randomizeBtn" class="btn-outline px-4 py-2 text-[13px] flex items-center gap-1.5 self-start shrink-0">
+              <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+              <span>Randomize voice & orb</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-6 items-start">
+            <!-- Left: Blending Controls -->
+            <div class="studio-card p-6 space-y-6">
+              <div>
+                <h2 class="text-[13.5px] font-semibold text-[#0f0f10] mb-1">Speaker Vector Mix</h2>
+                <p class="text-[12px] text-[#777169] mb-4">Combine up to 3 base English speakers. Weights automatically normalize on the Kaggle server.</p>
+                <div class="space-y-3">
+                  <div class="p-3.5 rounded-xl bg-[#fdfcfc] border border-[#efefef] space-y-2">
+                    <div class="flex items-center gap-3">
+                      <select id="mixA" class="flex-1 px-2.5 py-1.5 rounded-lg border border-[#e7e5e4] bg-white text-[13px] font-medium outline-none"></select>
+                      <span id="mixALbl" class="font-mono-ui text-[12px] w-10 text-right">60%</span>
+                    </div>
+                    <input id="mixWA" type="range" min="0" max="100" value="60" class="el-range" />
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-[#fdfcfc] border border-[#efefef] space-y-2">
+                    <div class="flex items-center gap-3">
+                      <select id="mixB" class="flex-1 px-2.5 py-1.5 rounded-lg border border-[#e7e5e4] bg-white text-[13px] font-medium outline-none"></select>
+                      <span id="mixBLbl" class="font-mono-ui text-[12px] w-10 text-right">30%</span>
+                    </div>
+                    <input id="mixWB" type="range" min="0" max="100" value="30" class="el-range" />
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-[#fdfcfc] border border-[#efefef] space-y-2">
+                    <div class="flex items-center gap-3">
+                      <select id="mixC" class="flex-1 px-2.5 py-1.5 rounded-lg border border-[#e7e5e4] bg-white text-[13px] font-medium outline-none"></select>
+                      <span id="mixCLbl" class="font-mono-ui text-[12px] w-10 text-right">10%</span>
+                    </div>
+                    <input id="mixWC" type="range" min="0" max="100" value="10" class="el-range" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-[#efefef]">
+                <h2 class="text-[13.5px] font-semibold text-[#0f0f10] mb-4">Tone & Cadence</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
+                  <div>
+                    <div class="flex justify-between text-[12px] mb-1.5"><span class="font-medium">Base Pitch</span><span id="dPitchLbl" class="font-mono-ui text-[#777169]">1.00×</span></div>
+                    <input id="dPitch" type="range" min="0.7" max="1.35" step="0.01" value="1.0" class="el-range" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[12px] mb-1.5"><span class="font-medium">Speaking Rate</span><span id="dSpeedLbl" class="font-mono-ui text-[#777169]">1.00×</span></div>
+                    <input id="dSpeed" type="range" min="0.75" max="1.35" step="0.01" value="1.0" class="el-range" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[12px] mb-1.5"><span class="font-medium">Warmth</span><span id="dWarmthLbl" class="font-mono-ui text-[#777169]">60%</span></div>
+                    <input id="dWarmth" type="range" min="0" max="100" value="60" class="el-range" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[12px] mb-1.5"><span class="font-medium">Sentence Pause</span><span id="dPauseLbl" class="font-mono-ui text-[#777169]">320 ms</span></div>
+                    <input id="dPause" type="range" min="120" max="800" step="20" value="320" class="el-range" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Identity Card (Auto-generated Swirling Orb + Name) -->
+            <div class="studio-card p-6 space-y-5">
+              <div class="flex items-center gap-4">
+                <div class="relative">
+                  <span id="designOrbHost" class="voice-orb w-16 h-16"></span>
+                  <button id="regenOrbBtn" title="New swirling avatar" class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-white border border-[#e7e5e4] shadow-sm flex items-center justify-center hover:bg-[#f5f3f1] transition">
+                    <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                  </button>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div id="designNamePreview" class="font-display text-[24px] leading-tight text-[#0f0f10] truncate">Julian</div>
+                  <div id="designBlendLabel" class="font-mono-ui text-[10.5px] text-[#777169] truncate mt-0.5">60% am_adam · 30% bm_george · 10% af_bella</div>
+                </div>
+              </div>
+
+              <div class="space-y-3">
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label for="dName" class="text-[12px] font-medium text-[#525252]">Voice Name</label>
+                    <button id="regenNameBtn" class="text-[11px] text-[#777169] hover:text-[#0f0f10] flex items-center gap-1">
+                      <i data-lucide="wand-2" class="w-3 h-3"></i> Auto-name
+                    </button>
+                  </div>
+                  <input id="dName" type="text" value="Julian" class="w-full px-3 py-2 rounded-lg border border-[#e7e5e4] text-[13.5px] outline-none focus:border-[#0f0f10]" />
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label for="dCategory" class="block text-[12px] font-medium text-[#525252] mb-1">Use Case</label>
+                    <select id="dCategory" class="w-full px-2.5 py-2 rounded-lg border border-[#e7e5e4] bg-white text-[13px] outline-none">
+                      <option>Narrative</option>
+                      <option>Conversational</option>
+                      <option>Podcast</option>
+                      <option>Calm</option>
+                      <option>Documentary</option>
+                      <option>News</option>
+                      <option>Energetic</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="dAccent" class="block text-[12px] font-medium text-[#525252] mb-1">Accent</label>
+                    <select id="dAccent" class="w-full px-2.5 py-2 rounded-lg border border-[#e7e5e4] bg-white text-[13px] outline-none">
+                      <option value="American">American</option>
+                      <option value="British">British</option>
+                      <option value="Transatlantic">Transatlantic</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label for="dDesc" class="block text-[12px] font-medium text-[#525252] mb-1">Description</label>
+                  <input id="dDesc" type="text" placeholder="Smooth, reflective voice suited for long-form stories." class="w-full px-3 py-2 rounded-lg border border-[#e7e5e4] text-[13px] outline-none focus:border-[#0f0f10]" />
+                </div>
+
+                <div>
+                  <label for="dPreviewText" class="block text-[12px] font-medium text-[#525252] mb-1">Sample Line</label>
+                  <textarea id="dPreviewText" rows="2" class="w-full px-3 py-2 rounded-lg border border-[#e7e5e4] text-[13px] outline-none focus:border-[#0f0f10] resize-none">The best voices don't sound artificial—they carry warmth, natural rhythm, and quiet confidence.</textarea>
+                </div>
+              </div>
+
+              <div class="flex gap-2.5 pt-1">
+                <button id="previewDesignBtn" class="flex-1 btn-outline py-2.5 text-[13px] flex items-center justify-center gap-1.5">
+                  <i data-lucide="play" class="w-3.5 h-3.5"></i> Preview
+                </button>
+                <button id="saveDesignBtn" class="flex-1 btn-primary py-2.5 text-[13px] flex items-center justify-center gap-1.5">
+                  <i data-lucide="check" class="w-3.5 h-3.5"></i> Save to Library
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: VOICE LIBRARY (Authentic ElevenLabs cards with unique swirling orbs) -->
+      <section id="view-library" class="hidden flex-1 overflow-y-auto bg-[#fdfcfc] px-5 sm:px-8 py-6">
+        <div class="max-w-6xl mx-auto space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <h1 class="font-display text-[32px] leading-tight text-[#0f0f10]">Voices</h1>
+              <p class="text-[13.5px] text-[#777169] mt-1">Your personal collection of English voices—each with its own generated iridescent portrait.</p>
+            </div>
+            <button id="libCreateBtn" class="btn-primary px-4 py-2 text-[13px] flex items-center gap-1.5 self-start shrink-0">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Create voice
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-[#777169] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="libSearch" type="text" placeholder="Search library voices..." class="w-full pl-10 pr-4 py-2 rounded-full border border-[#e7e5e4] bg-white text-[13.5px] outline-none focus:border-[#0f0f10]" />
+            </div>
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              <button class="lib-filter px-3.5 py-1.5 rounded-full text-[12.5px] font-medium bg-[#0f0f10] text-white shrink-0" data-f="all">All</button>
+              <button class="lib-filter px-3.5 py-1.5 rounded-full text-[12.5px] font-medium bg-[#f5f3f1] text-[#525252] shrink-0" data-f="custom">My Voices</button>
+              <button class="lib-filter px-3.5 py-1.5 rounded-full text-[12.5px] font-medium bg-[#f5f3f1] text-[#525252] shrink-0" data-f="fav">Favorites</button>
+              <button class="lib-filter px-3.5 py-1.5 rounded-full text-[12.5px] font-medium bg-[#f5f3f1] text-[#525252] shrink-0" data-f="American">American</button>
+              <button class="lib-filter px-3.5 py-1.5 rounded-full text-[12.5px] font-medium bg-[#f5f3f1] text-[#525252] shrink-0" data-f="British">British</button>
+            </div>
+          </div>
+
+          <div id="voiceGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: FULL HISTORY -->
+      <section id="view-history" class="hidden flex-1 overflow-y-auto bg-[#fdfcfc] px-5 sm:px-8 py-6">
+        <div class="max-w-4xl mx-auto space-y-5">
+          <div class="flex items-end justify-between gap-3">
+            <div>
+              <h1 class="font-display text-[32px] leading-tight text-[#0f0f10]">History</h1>
+              <p class="text-[13.5px] text-[#777169] mt-1">All your personal generated scripts and voice settings.</p>
+            </div>
+            <button id="clearHistoryBtn" class="btn-outline px-4 py-1.5 text-[12.5px]">Clear all</button>
+          </div>
+          <div id="historyList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: KAGGLE PERSONAL SERVER & BACKUP -->
+      <section id="view-settings" class="hidden flex-1 overflow-y-auto bg-[#fdfcfc] px-5 sm:px-8 py-6">
+        <div class="max-w-4xl mx-auto space-y-6">
+          <div>
+            <h1 class="font-display text-[32px] leading-tight text-[#0f0f10]">Kaggle Server</h1>
+            <p class="text-[13.5px] text-[#777169] mt-1">Personal 12-hour GPU sessions with Kokoro-82M. Start Kaggle only when generating audio, then turn it off to save quota.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="studio-card p-5 space-y-3.5">
+              <div class="text-[14px] font-semibold text-[#0f0f10]">Server URL (Port 8765)</div>
+              <p class="text-[12.5px] text-[#777169] leading-relaxed">
+                Paste your session's <span class="font-mono-ui text-[#0f0f10]">trycloudflare.com</span> URL when deployed on Vercel. In this preview, playback uses built-in browser speech.
+              </p>
+              <input id="serverUrlInput" type="url" placeholder="https://your-session.trycloudflare.com" class="w-full px-3 py-2 rounded-lg border border-[#e7e5e4] font-mono-ui text-[12px] outline-none focus:border-[#0f0f10]" />
+              <div class="flex gap-2">
+                <button id="saveServerBtn" class="btn-primary px-4 py-1.5 text-[12.5px]">Save URL</button>
+                <button id="resetServerBtn" class="btn-outline px-4 py-1.5 text-[12.5px]">Browser Preview</button>
+              </div>
+              <div id="serverStatusText" class="text-[12px] text-[#525252] bg-[#f5f3f1] px-3 py-2 rounded-lg">Mode: Browser preview</div>
+            </div>
+
+            <div class="studio-card p-5 space-y-3">
+              <div class="text-[14px] font-semibold text-[#0f0f10]">1-Hour Generation Time</div>
+              <div class="space-y-2 text-[12.5px]">
+                <div class="flex justify-between py-2 border-b border-[#f0eeeb]"><span>Mid-range PC GPU (~96×)</span><span class="font-mono-ui font-medium">~38 sec</span></div>
+                <div class="flex justify-between py-2 border-b border-[#f0eeeb]"><span>Kaggle T4 ×2 parallel (~70×)</span><span class="font-mono-ui font-medium">~50–60 sec</span></div>
+                <div class="flex justify-between py-2 border-b border-[#f0eeeb]"><span>Single T4 GPU (~36×)</span><span class="font-mono-ui font-medium">~1m 40s</span></div>
+                <div class="flex justify-between py-2"><span>Laptop CPU (ONNX ~2×)</span><span class="font-mono-ui font-medium">~20–40 min</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="studio-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="text-[14px] font-semibold text-[#0f0f10]">Voice Library Backup</div>
+              <div class="text-[12.5px] text-[#777169] mt-0.5">Save all custom voices, blends, names, and swirling avatar seeds as a single JSON file.</div>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <button id="exportBtn" class="btn-primary px-4 py-2 text-[12.5px] flex items-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Export JSON
+              </button>
+              <label class="btn-outline px-4 py-2 text-[12.5px] cursor-pointer flex items-center gap-1.5">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i> Import
+                <input id="importInput" type="file" accept=".json" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Persistent Bottom Audio Dock (Authentic ElevenLabs bottom player) -->
+  <footer class="h-[68px] border-t border-[#efefef] bg-white px-4 lg:px-6 flex items-center gap-4 shrink-0 z-30">
+    <div class="flex items-center gap-3 min-w-0 w-[180px] sm:w-[220px] shrink-0">
+      <span id="dockOrbHost" class="voice-orb w-9 h-9"></span>
+      <div class="min-w-0">
+        <div id="dockTitle" class="text-[13px] font-medium text-[#0f0f10] truncate">Aria</div>
+        <div id="dockSub" class="text-[11px] text-[#777169] truncate">Ready to generate</div>
+      </div>
+    </div>
+
+    <div class="flex-1 flex flex-col items-center justify-center gap-1 min-w-0">
+      <div class="flex items-center gap-3">
+        <button id="dockPrevBtn" class="p-1.5 rounded-full hover:bg-[#f5f3f1] text-[#525252] hidden sm:flex" aria-label="Restart">
+          <i data-lucide="skip-back" class="w-3.5 h-3.5"></i>
+        </button>
+        <button id="dockPlayBtn" class="w-8 h-8 rounded-full bg-[#0f0f10] text-white flex items-center justify-center hover:bg-[#262628] transition" aria-label="Play or stop">
+          <i data-lucide="play" class="w-3.5 h-3.5 ml-0.5"></i>
+        </button>
+        <div id="dockEq" class="hidden sm:flex items-center gap-[2.5px] h-4"></div>
+      </div>
+      <div class="w-full max-w-md flex items-center gap-2 text-[10.5px] font-mono-ui text-[#777169]">
+        <span id="dockTimeNow">0:00</span>
+        <div class="flex-1 h-[3px] bg-[#e7e5e4] rounded-full overflow-hidden">
+          <div id="dockProgressBar" class="h-full bg-[#0f0f10] w-0 transition-all duration-150"></div>
+        </div>
+        <span id="dockTimeTotal">0:00</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <span id="dockFmtBadge" class="hidden md:inline px-2 py-0.5 rounded bg-[#f5f3f1] text-[10.5px] font-mono-ui text-[#525252]">MP3</span>
+      <button id="dockDownloadBtn" class="p-2 rounded-full hover:bg-[#f5f3f1] text-[#525252] disabled:opacity-35 transition" disabled aria-label="Download audio">
+        <i data-lucide="download" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-20 right-5 z-[100] px-4 py-2 rounded-full bg-[#0f0f10] text-white text-[12.5px] font-medium shadow-lg transform translate-y-6 opacity-0 transition-all duration-200 pointer-events-none"></div>
+
+  <script>
+    // --- Deterministic Swirling Liquid-Gradient Orb Generator (ElevenLabs-style) ---
+    function hashStr(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function seededRand(seed) {
+      let s = seed >>> 0;
+      return () => {
+        s = (Math.imul(1664525, s) + 1013904223) >>> 0;
+        return s / 4294967296;
+      };
+    }
+
+    const ORB_PALETTES = [
+      ['#1e3a8a', '#06b6d4', '#a855f7', '#e0f2fe'], // Electric sapphire + violet
+      ['#0f766e', '#34d399', '#38bdf8', '#ecfdf5'], // Emerald + cyan glass
+      ['#be123c', '#fb7185', '#fbbf24', '#fff1f2'], // Rose + amber sunset
+      ['#3730a3', '#6366f1', '#f472b6', '#eef2ff'], // Indigo + orchid
+      ['#9a3412', '#f97316', '#fde047', '#fff7ed'], // Warm copper + gold
+      ['#334155', '#64748b', '#93c5fd', '#f1f5f9'], // Slate silver + sky
+      ['#581c87', '#c084fc', '#2dd4bf', '#faf5ff'], // Plum + mint aurora
+      ['#166534', '#4ade80', '#facc15', '#f0fdf4'], // Forest + sunlit lime
+      ['#1d4ed8', '#38bdf8', '#f472b6', '#eff6ff'], // Cobalt + ice pink
+      ['#7c2d12', '#fb923c', '#a78bfa', '#fef3c7']  // Terracotta + lavender
+    ];
+
+    function buildOrbSVG(seedKey, size = 64) {
+      const h = hashStr(String(seedKey || 'voice'));
+      const rand = seededRand(h);
+      const pal = ORB_PALETTES[h % ORB_PALETTES.length];
+      const gid = `o_${h}_${Math.floor(size)}`;
+      const angle = Math.floor(rand() * 360);
+      const cx1 = (20 + rand() * 30).toFixed(1);
+      const cy1 = (15 + rand() * 35).toFixed(1);
+      const cx2 = (55 + rand() * 30).toFixed(1);
+      const cy2 = (50 + rand() * 35).toFixed(1);
+      const cx3 = (25 + rand() * 50).toFixed(1);
+      const cy3 = (55 + rand() * 35).toFixed(1);
+      const sw = (20 + rand() * 25).toFixed(1);
+
+      return `<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+        <defs>
+          <linearGradient id="${gid}_bg" x1="0%" y1="0%" x2="100%" y2="100%" gradientTransform="rotate(${angle} 0.5 0.5)">
+            <stop offset="0%" stop-color="${pal[0]}"/>
+            <stop offset="55%" stop-color="${pal[1]}"/>
+            <stop offset="100%" stop-color="${pal[2]}"/>
+          </linearGradient>
+          <radialGradient id="${gid}_r1" cx="${cx1}%" cy="${cy1}%" r="58%">
+            <stop offset="0%" stop-color="${pal[3]}" stop-opacity="0.92"/>
+            <stop offset="55%" stop-color="${pal[1]}" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="${pal[0]}" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="${gid}_r2" cx="${cx2}%" cy="${cy2}%" r="54%">
+            <stop offset="0%" stop-color="${pal[2]}" stop-opacity="0.95"/>
+            <stop offset="60%" stop-color="${pal[2]}" stop-opacity="0.25"/>
+            <stop offset="100%" stop-color="${pal[0]}" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="${gid}_r3" cx="${cx3}%" cy="${cy3}%" r="48%">
+            <stop offset="0%" stop-color="${pal[3]}" stop-opacity="0.65"/>
+            <stop offset="100%" stop-color="${pal[1]}" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="${gid}_blur" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="5.5"/>
+          </filter>
+          <clipPath id="${gid}_clip"><circle cx="50" cy="50" r="50"/></clipPath>
+        </defs>
+        <g clip-path="url(#${gid}_clip)">
+          <rect width="100" height="100" fill="url(#${gid}_bg)"/>
+          <circle cx="${cx1}" cy="${cy1}" r="52" fill="url(#${gid}_r1)"/>
+          <circle cx="${cx2}" cy="${cy2}" r="48" fill="url(#${gid}_r2)"/>
+          <g filter="url(#${gid}_blur)" opacity="0.72" transform="rotate(${angle} 50 50)">
+            <ellipse cx="48" cy="${sw}" rx="46" ry="20" fill="${pal[3]}"/>
+            <ellipse cx="56" cy="74" rx="44" ry="18" fill="${pal[0]}" opacity="0.55"/>
+          </g>
+          <circle cx="${cx3}" cy="${cy3}" r="42" fill="url(#${gid}_r3)"/>
+          <circle cx="32" cy="24" r="26" fill="#ffffff" opacity="0.20" filter="url(#${gid}_blur)"/>
+        </g>
+      </svg>`;
+    }
+
+    function setOrb(elOrId, seedKey) {
+      const el = typeof elOrId === 'string' ? document.getElementById(elOrId) : elOrId;
+      if (el) el.innerHTML = buildOrbSVG(seedKey);
+    }
+
+    // --- Name Generator for Unique Voices ---
+    const FIRST_NAMES_F = ['Aria', 'Clara', 'Elena', 'Maya', 'Sora', 'Nora', 'Lydia', 'Freya', 'Iris', 'Tessa', 'Amara', 'Hazel', 'Celine', 'Vera', 'Mina', 'Sienna', 'Audrey', 'Camille'];
+    const FIRST_NAMES_M = ['Marcus', 'Arthur', 'Julian', 'Leo', 'Callum', 'Owen', 'Dorian', 'Rowan', 'Henrik', 'Alistair', 'Nathan', 'Theo', 'Miles', 'Gideon', 'Victor', 'Silas', 'Adrian', 'Graham'];
+    const VOICE_EPITHETS = ['Warm', 'Velvet', 'Clear', 'Calm', 'Crisp', 'Deep', 'Gentle', 'Bright', 'Studio', 'Smooth'];
+
+    function randomVoiceName(gender) {
+      const pool = gender === 'M' ? FIRST_NAMES_M : FIRST_NAMES_F;
+      const base = pool[Math.floor(Math.random() * pool.length)];
+      const tag = VOICE_EPITHETS[Math.floor(Math.random() * VOICE_EPITHETS.length)];
+      return `${base} · ${tag}`;
+    }
+
+    const KOKORO_BASE = [
+      { id: 'af_heart', name: 'Heart (US F)', gender: 'F' },
+      { id: 'af_bella', name: 'Bella (US F)', gender: 'F' },
+      { id: 'af_nicole', name: 'Nicole (US F)', gender: 'F' },
+      { id: 'af_sarah', name: 'Sarah (US F)', gender: 'F' },
+      { id: 'am_adam', name: 'Adam (US M)', gender: 'M' },
+      { id: 'am_michael', name: 'Michael (US M)', gender: 'M' },
+      { id: 'am_fenrir', name: 'Fenrir (US M)', gender: 'M' },
+      { id: 'bf_emma', name: 'Emma (UK F)', gender: 'F' },
+      { id: 'bf_isabella', name: 'Isabella (UK F)', gender: 'F' },
+      { id: 'bm_george', name: 'George (UK M)', gender: 'M' },
+      { id: 'bm_lewis', name: 'Lewis (UK M)', gender: 'M' }
+    ];
+
+    const DEFAULT_VOICES = [
+      { id: 'v_aria', name: 'Aria', category: 'Narrative', accent: 'American', gender: 'F', custom: false, fav: true, seed: 'aria_sunset_v1', desc: 'Warm, expressive American storyteller built for audiobooks and calm narration.', blend: [{ id: 'af_heart', w: 70 }, { id: 'af_bella', w: 30 }], pitch: 1.02, speed: 0.98, warmth: 65, pause: 340 },
+      { id: 'v_marcus', name: 'Marcus', category: 'Documentary', accent: 'American', gender: 'M', custom: false, fav: false, seed: 'marcus_slate_v2', desc: 'Steady baritone with measured cadence for essays and documentaries.', blend: [{ id: 'am_michael', w: 75 }, { id: 'am_adam', w: 25 }], pitch: 0.91, speed: 0.96, warmth: 70, pause: 360 },
+      { id: 'v_arthur', name: 'Arthur', category: 'Narrative', accent: 'British', gender: 'M', custom: false, fav: true, seed: 'arthur_cobalt_v3', desc: 'Classic British timbre with crisp consonants and natural warmth.', blend: [{ id: 'bm_george', w: 80 }, { id: 'bm_lewis', w: 20 }], pitch: 0.93, speed: 0.94, warmth: 68, pause: 400 },
+      { id: 'v_clara', name: 'Clara', category: 'Podcast', accent: 'British', gender: 'F', custom: false, fav: false, seed: 'clara_plum_v4', desc: 'Bright, articulate British host voice suited for interviews and explainers.', blend: [{ id: 'bf_emma', w: 65 }, { id: 'bf_isabella', w: 35 }], pitch: 1.05, speed: 1.04, warmth: 54, pause: 260 },
+      { id: 'v_maya', name: 'Maya', category: 'Conversational', accent: 'American', gender: 'F', custom: false, fav: false, seed: 'maya_emerald_v5', desc: 'Relaxed, approachable tone great for YouTube guides and tutorials.', blend: [{ id: 'af_bella', w: 60 }, { id: 'af_sarah', w: 40 }], pitch: 1.04, speed: 1.02, warmth: 58, pause: 280 },
+      { id: 'v_leo', name: 'Leo', category: 'News', accent: 'Transatlantic', gender: 'M', custom: false, fav: false, seed: 'leo_copper_v6', desc: 'Balanced US/UK broadcast voice with tight rhythm and clear diction.', blend: [{ id: 'am_adam', w: 50 }, { id: 'bm_lewis', w: 50 }], pitch: 0.95, speed: 1.06, warmth: 48, pause: 220 }
+    ];
+
+    const SAMPLES = {
+      story: "The lantern swayed above the wooden pier as the tide rolled in beneath our feet. Nobody spoke for a long moment—just the steady hum of the harbor, and the quiet promise of a new beginning.",
+      podcast: "Welcome back to the show! Today we're talking about why lightweight open-source speech models are changing how solo creators produce audio—and how blending three voices gives you a signature narrator in seconds.",
+      youtube: "If you've ever wanted studio-quality English narration without paying per character, this workflow is for you. Watch how we design a custom voice, give it its own portrait, and export an hour of audio in under a minute.",
+      news: "Good evening. In technology today, compact neural voice engines are reaching near-human prosody on standard laptops and single cloud GPUs, cutting generation time for long-form audiobooks down to under two minutes."
+    };
+
+    function loadJSON(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; } }
+    function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+
+    const state = {
+      view: 'tts',
+      voices: loadJSON('vf2_voices', DEFAULT_VOICES),
+      history: loadJSON('vf2_history', []),
+      activeVoiceId: 'v_aria',
+      format: 'mp3',
+      libFilter: 'all',
+      libQuery: '',
+      serverUrl: loadJSON('vf2_server', ''),
+      designOrbSeed: 'julian_design_01',
+      playing: false,
+      progressTimer: null
+    };
+    if (!Array.isArray(state.voices) || !state.voices.length) state.voices = [...DEFAULT_VOICES];
+
+    let toastTimer = null;
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('translate-y-6', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('translate-y-6', 'opacity-0'), 2300);
+    }
+
+    function activeVoice() {
+      return state.voices.find(v => v.id === state.activeVoiceId) || state.voices[0];
+    }
+    function formatBlend(blend) {
+      const total = blend.reduce((a, b) => a + Number(b.w || 0), 0) || 1;
+      return blend.filter(b => b.w > 0).map(b => `${Math.round((b.w / total) * 100)}% ${b.id}`).join(' · ') || '100% af_heart';
+    }
+    function formatTime(sec) {
+      const s = Math.max(0, Math.round(sec));
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    // --- Navigation ---
+    const TITLES = { tts: 'Text to Speech', design: 'Voice Design', library: 'Voices', history: 'History', settings: 'Kaggle Server' };
+    function switchView(v) {
+      state.view = v;
+      document.querySelectorAll('main > section, [id^="view-"]').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${v}`).classList.remove('hidden');
+      document.querySelectorAll('.side-item').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+      document.getElementById('headerTitle').textContent = TITLES[v] || 'VoiceForge';
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarOverlay').classList.add('hidden');
+      if (v === 'library') renderLibrary();
+      if (v === 'history') renderHistory();
+    }
+
+    function initEq() {
+      const box = document.getElementById('dockEq');
+      box.innerHTML = '';
+      for (let i = 0; i < 9; i++) {
+        const b = document.createElement('span');
+        b.className = 'eq-bar';
+        b.style.height = `${6 + (i % 3) * 4}px`;
+        b.style.animationDelay = `${i * 0.08}s`;
+        box.appendChild(b);
+      }
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      clearInterval(state.progressTimer);
+      state.playing = false;
+      document.getElementById('dockEq').classList.remove('eq-active');
+      document.getElementById('dockPlayBtn').innerHTML = '<i data-lucide="play" class="w-3.5 h-3.5 ml-0.5"></i>';
+      lucide.createIcons();
+    }
+
+    function pickBrowserVoice(accent, gender) {
+      if (!('speechSynthesis' in window)) return null;
+      const list = window.speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+      if (!list.length) return null;
+      const wantUK = accent === 'British';
+      const byA = list.filter(v => wantUK ? /gb|uk|british/i.test(v.lang + v.name) : /us|american/i.test(v.lang + v.name));
+      const pool = byA.length ? byA : list;
+      const gRe = gender === 'M' ? /male|david|mark|george|daniel|ryan|james|guy/i : /female|zira|samantha|aria|jenny|sonia|kate|emma|victoria/i;
+      return pool.find(v => gRe.test(v.name)) || pool[0];
+    }
+
+    function speak(text, opts) {
+      stopSpeech();
+      if (!text.trim()) { toast('Enter some English text first.'); return; }
+      const estSec = Math.max(1, Math.round(text.length / (15 * (opts.speed || 1))));
+      document.getElementById('dockTimeTotal').textContent = formatTime(estSec);
+      document.getElementById('dockTitle').textContent = opts.name || 'Preview';
+      document.getElementById('dockSub').textContent = opts.sub || 'Playing audio';
+      if (opts.seed) setOrb('dockOrbHost', opts.seed);
+      document.getElementById('dockProgressBar').style.width = '0%';
+      document.getElementById('dockTimeNow').textContent = '0:00';
+
+      if (!('speechSynthesis' in window)) {
+        toast('Browser speech preview not available on this device.');
+        return;
+      }
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = opts.accent === 'British' ? 'en-GB' : 'en-US';
+      const bv = pickBrowserVoice(opts.accent, opts.gender);
+      if (bv) u.voice = bv;
+      u.rate = Math.max(0.65, Math.min(1.5, Number(opts.speed || 1)));
+      u.pitch = Math.max(0.65, Math.min(1.45, Number(opts.pitch || 1)));
+
+      const t0 = Date.now();
+      u.onstart = () => {
+        state.playing = true;
+        document.getElementById('dockEq').classList.add('eq-active');
+        document.getElementById('dockPlayBtn').innerHTML = '<i data-lucide="pause" class="w-3.5 h-3.5"></i>';
+        lucide.createIcons();
+        clearInterval(state.progressTimer);
+        state.progressTimer = setInterval(() => {
+          const elap = (Date.now() - t0) / 1000;
+          const pct = Math.min(100, (elap / estSec) * 100);
+          document.getElementById('dockProgressBar').style.width = `${pct}%`;
+          document.getElementById('dockTimeNow').textContent = formatTime(Math.min(elap, estSec));
+        }, 200);
+      };
+      u.onend = () => {
+        stopSpeech();
+        document.getElementById('dockProgressBar').style.width = '100%';
+        document.getElementById('dockSub').textContent = 'Finished playing';
+      };
+      u.onerror = () => stopSpeech();
+      window.speechSynthesis.speak(u);
+    }
+
+    function updateCounts() {
+      document.getElementById('sideVoiceCount').textContent = state.voices.length;
+      document.getElementById('sideHistoryCount').textContent = state.history.length;
+    }
+
+    function updateMetrics() {
+      const len = document.getElementById('ttsInput').value.length;
+      const spd = Number(document.getElementById('slSpeed').value || 1);
+      const sec = Math.max(0, Math.round(len / (15 * spd)));
+      document.getElementById('charCount').textContent = len.toLocaleString();
+      document.getElementById('estDurLabel').textContent = formatTime(sec);
+      const g = sec / 70;
+      document.getElementById('estGenLabel').textContent = g < 1 ? '<1s' : `${Math.round(g)}s`;
+    }
+
+    function syncSlidersUI() {
+      document.getElementById('lblSpeed').textContent = `${Number(document.getElementById('slSpeed').value).toFixed(2)}×`;
+      document.getElementById('lblPitch').textContent = `${Number(document.getElementById('slPitch').value).toFixed(2)}×`;
+      document.getElementById('lblWarmth').textContent = `${document.getElementById('slWarmth').value}%`;
+      document.getElementById('lblStability').textContent = `${document.getElementById('slStability').value}%`;
+      document.getElementById('lblPause').textContent = `${document.getElementById('slPause').value} ms`;
+    }
+
+    function syncActiveVoice() {
+      const v = activeVoice();
+      if (!v) return;
+      state.activeVoiceId = v.id;
+      setOrb('composerOrbHost', v.seed);
+      setOrb('inspOrbHost', v.seed);
+      setOrb('dockOrbHost', v.seed);
+      document.getElementById('composerVoiceName').textContent = v.name;
+      document.getElementById('inspVoiceName').textContent = v.name;
+      document.getElementById('inspVoiceMeta').textContent = `${v.category} · ${v.accent}`;
+      document.getElementById('dockTitle').textContent = v.name;
+      document.getElementById('slSpeed').value = v.speed ?? 1.0;
+      document.getElementById('slPitch').value = v.pitch ?? 1.0;
+      document.getElementById('slWarmth').value = v.warmth ?? 60;
+      document.getElementById('slPause').value = v.pause ?? 320;
+      syncSlidersUI();
+      updateMetrics();
+    }
+
+    function renderInspectorHistory() {
+      const box = document.getElementById('inspHistory');
+      if (!state.history.length) {
+        box.innerHTML = '<div class="py-12 text-center text-[12.5px] text-[#777169]">Generated clips appear here.</div>';
+        return;
+      }
+      box.innerHTML = state.history.slice(0, 15).map(h => `
+        <button class="insp-h-item w-full p-2.5 rounded-xl hover:bg-[#f5f3f1] text-left flex items-start gap-2.5 transition" data-id="${h.id}">
+          <span class="voice-orb w-7 h-7 mt-0.5">${buildOrbSVG(h.seed)}</span>
+          <div class="min-w-0 flex-1">
+            <div class="flex justify-between text-[11.5px]">
+              <span class="font-medium text-[#0f0f10] truncate">${h.voiceName}</span>
+              <span class="text-[#9c968f] font-mono-ui shrink-0 ml-2">${h.time}</span>
+            </div>
+            <p class="text-[12px] text-[#777169] line-clamp-2 mt-0.5">${h.text}</p>
+          </div>
+        </button>
+      `).join('');
+      box.querySelectorAll('.insp-h-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.history.find(x => x.id === btn.dataset.id);
+          if (item) speak(item.text, { name: item.voiceName, seed: item.seed, accent: item.accent, gender: item.gender, pitch: item.pitch, speed: item.speed, sub: 'Replaying history' });
+        });
+      });
+    }
+
+    function renderLibrary() {
+      const q = state.libQuery.trim().toLowerCase();
+      const f = state.libFilter;
+      const list = state.voices.filter(v => {
+        if (f === 'custom' && !v.custom) return false;
+        if (f === 'fav' && !v.fav) return false;
+        if ((f === 'American' || f === 'British') && v.accent !== f) return false;
+        if (q && !`${v.name} ${v.category} ${v.accent} ${v.desc || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const grid = document.getElementById('voiceGrid');
+      if (!list.length) {
+        grid.innerHTML = '<div class="col-span-full studio-card p-10 text-center text-[#777169]">No voices match. Try designing a new custom voice!</div>';
+        return;
+      }
+      grid.innerHTML = list.map(v => `
+        <div class="studio-card p-4 flex flex-col gap-3">
+          <div class="flex items-start gap-3">
+            <span class="voice-orb w-12 h-12">${buildOrbSVG(v.seed)}</span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[14.5px] font-semibold text-[#0f0f10] truncate">${v.name}</span>
+                ${v.custom ? '<span class="px-1.5 py-0.5 rounded bg-[#f5f3f1] text-[10px] font-medium">Custom</span>' : ''}
+              </div>
+              <div class="text-[11.5px] text-[#777169]">${v.category} · ${v.accent}</div>
+            </div>
+            <div class="flex items-center">
+              <button class="fav-btn p-1.5 rounded-lg hover:bg-[#f5f3f1]" data-id="${v.id}" aria-label="Favorite">
+                <i data-lucide="heart" class="w-4 h-4 ${v.fav ? 'fill-[#0f0f10] text-[#0f0f10]' : 'text-[#9c968f]'}"></i>
+              </button>
+              ${v.custom ? `<button class="del-btn p-1.5 rounded-lg hover:bg-[#f5f3f1] text-[#9c968f] hover:text-[#0f0f10]" data-id="${v.id}" aria-label="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+            </div>
+          </div>
+          <p class="text-[12.5px] text-[#525252] leading-relaxed flex-1">${v.desc || 'Custom blended English voice.'}</p>
+          <div class="font-mono-ui text-[10px] text-[#777169] bg-[#fdfcfc] border border-[#efefef] rounded-md px-2 py-1 truncate">${formatBlend(v.blend || [])}</div>
+          <div class="flex items-center gap-2 pt-0.5">
+            <button class="prev-btn flex-1 btn-outline py-1.5 text-[12px] flex items-center justify-center gap-1.5" data-id="${v.id}">
+              <i data-lucide="play" class="w-3 h-3"></i> Sample
+            </button>
+            <button class="use-btn flex-1 btn-primary py-1.5 text-[12px]" data-id="${v.id}">Use voice</button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+
+      grid.querySelectorAll('.fav-btn').forEach(b => b.addEventListener('click', () => {
+        const it = state.voices.find(x => x.id === b.dataset.id);
+        if (it) { it.fav = !it.fav; saveJSON('vf2_voices', state.voices); renderLibrary(); }
+      }));
+      grid.querySelectorAll('.del-btn').forEach(b => b.addEventListener('click', () => {
+        state.voices = state.voices.filter(x => x.id !== b.dataset.id);
+        if (state.activeVoiceId === b.dataset.id) state.activeVoiceId = state.voices[0].id;
+        saveJSON('vf2_voices', state.voices); syncActiveVoice(); updateCounts(); renderLibrary(); toast('Voice deleted.');
+      }));
+      grid.querySelectorAll('.prev-btn').forEach(b => b.addEventListener('click', () => {
+        const v = state.voices.find(x => x.id === b.dataset.id);
+        if (v) speak(`Hi, I'm ${v.name}. Here is a quick preview of my English voice.`, { name: v.name, seed: v.seed, accent: v.accent, gender: v.gender, pitch: v.pitch, speed: v.speed, sub: 'Library sample' });
+      }));
+      grid.querySelectorAll('.use-btn').forEach(b => b.addEventListener('click', () => {
+        state.activeVoiceId = b.dataset.id; syncActiveVoice(); switchView('tts'); toast(`Selected ${activeVoice().name}`);
+      }));
+    }
+
+    function renderHistory() {
+      const box = document.getElementById('historyList');
+      if (!state.history.length) {
+        box.innerHTML = '<div class="studio-card p-10 text-center text-[#777169]">No generated scripts yet.</div>';
+        return;
+      }
+      box.innerHTML = state.history.map(h => `
+        <div class="studio-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3 min-w-0">
+            <span class="voice-orb w-9 h-9 mt-0.5">${buildOrbSVG(h.seed)}</span>
+            <div class="min-w-0">
+              <div class="text-[12.5px] flex items-center gap-2">
+                <span class="font-semibold text-[#0f0f10]">${h.voiceName}</span>
+                <span class="text-[#777169] font-mono-ui text-[11px]">${h.chars} chars · ${h.format.toUpperCase()} · ${h.time}</span>
+              </div>
+              <p class="text-[13px] text-[#525252] line-clamp-2 mt-0.5">${h.text}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button class="h-play btn-outline px-3 py-1.5 text-[12px] flex items-center gap-1" data-id="${h.id}"><i data-lucide="play" class="w-3 h-3"></i> Play</button>
+            <button class="h-load btn-soft px-3 py-1.5 text-[12px]" data-id="${h.id}">Open</button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+      box.querySelectorAll('.h-play').forEach(b => b.addEventListener('click', () => {
+        const it = state.history.find(x => x.id === b.dataset.id);
+        if (it) speak(it.text, { name: it.voiceName, seed: it.seed, accent: it.accent, gender: it.gender, pitch: it.pitch, speed: it.speed, sub: 'Replaying' });
+      }));
+      box.querySelectorAll('.h-load').forEach(b => b.addEventListener('click', () => {
+        const it = state.history.find(x => x.id === b.dataset.id);
+        if (it) { document.getElementById('ttsInput').value = it.text; if (state.voices.some(v => v.id === it.voiceId)) state.activeVoiceId = it.voiceId; syncActiveVoice(); switchView('tts'); }
+      }));
+    }
+
+    // --- Voice Design Init & Update ---
+    function initDesign() {
+      ['mixA', 'mixB', 'mixC'].forEach((id, i) => {
+        const el = document.getElementById(id);
+        el.innerHTML = KOKORO_BASE.map(v => `<option value="${v.id}">${v.name}</option>`).join('');
+        el.value = i === 0 ? 'am_adam' : i === 1 ? 'bm_george' : 'af_bella';
+      });
+      updateDesign();
+    }
+    function designBlend() {
+      return [
+        { id: document.getElementById('mixA').value, w: Number(document.getElementById('mixWA').value) },
+        { id: document.getElementById('mixB').value, w: Number(document.getElementById('mixWB').value) },
+        { id: document.getElementById('mixC').value, w: Number(document.getElementById('mixWC').value) }
+      ];
+    }
+    function updateDesign() {
+      document.getElementById('mixALbl').textContent = `${document.getElementById('mixWA').value}%`;
+      document.getElementById('mixBLbl').textContent = `${document.getElementById('mixWB').value}%`;
+      document.getElementById('mixCLbl').textContent = `${document.getElementById('mixWC').value}%`;
+      document.getElementById('dPitchLbl').textContent = `${Number(document.getElementById('dPitch').value).toFixed(2)}×`;
+      document.getElementById('dSpeedLbl').textContent = `${Number(document.getElementById('dSpeed').value).toFixed(2)}×`;
+      document.getElementById('dWarmthLbl').textContent = `${document.getElementById('dWarmth').value}%`;
+      document.getElementById('dPauseLbl').textContent = `${document.getElementById('dPause').value} ms`;
+      document.getElementById('designNamePreview').textContent = document.getElementById('dName').value.trim() || 'Custom Voice';
+      document.getElementById('designBlendLabel').textContent = formatBlend(designBlend());
+      setOrb('designOrbHost', state.designOrbSeed);
+    }
+
+    function exportVoices() {
+      const blob = new Blob([JSON.stringify({ app: 'VoiceForge', engine: 'kokoro-82m', exported: new Date().toISOString(), voices: state.voices }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'voiceforge_voices.json'; a.click();
+      URL.revokeObjectURL(url); toast('Exported voiceforge_voices.json');
+    }
+
+    function syncServerUI() {
+      document.getElementById('serverUrlInput').value = state.serverUrl || '';
+      document.getElementById('serverStatusText').textContent = state.serverUrl ? `Saved: ${state.serverUrl}` : 'Mode: Browser preview';
+      document.getElementById('sideEngineSub').textContent = state.serverUrl ? '12h personal · URL saved' : '12h personal · Browser preview';
+    }
+
+    // --- Event Wiring ---
+    document.querySelectorAll('.side-item').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebarOverlay').classList.remove('hidden');
+    });
+    document.getElementById('closeSidebarBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarOverlay').classList.add('hidden');
+    });
+    document.getElementById('sidebarOverlay').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarOverlay').classList.add('hidden');
+    });
+    document.getElementById('sideStatusCard').addEventListener('click', () => switchView('settings'));
+    document.getElementById('topDesignBtn').addEventListener('click', () => switchView('design'));
+    document.getElementById('libCreateBtn').addEventListener('click', () => switchView('design'));
+    document.getElementById('composerVoiceBtn').addEventListener('click', () => switchView('library'));
+    document.getElementById('inspVoiceCard').addEventListener('click', () => switchView('library'));
+    document.getElementById('topExportBtn').addEventListener('click', exportVoices);
+    document.getElementById('exportBtn').addEventListener('click', exportVoices);
+
+    document.getElementById('inspTabSettings').addEventListener('click', () => {
+      document.getElementById('inspTabSettings').classList.add('active');
+      document.getElementById('inspTabHistory').classList.remove('active');
+      document.getElementById('inspSettings').classList.remove('hidden');
+      document.getElementById('inspHistory').classList.add('hidden');
+    });
+    document.getElementById('inspTabHistory').addEventListener('click', () => {
+      document.getElementById('inspTabHistory').classList.add('active');
+      document.getElementById('inspTabSettings').classList.remove('active');
+      document.getElementById('inspSettings').classList.add('hidden');
+      document.getElementById('inspHistory').classList.remove('hidden');
+      renderInspectorHistory();
+    });
+
+    document.getElementById('ttsInput').addEventListener('input', updateMetrics);
+    document.querySelectorAll('.sample-pill').forEach(b => b.addEventListener('click', () => {
+      document.getElementById('ttsInput').value = SAMPLES[b.dataset.sample]; updateMetrics();
+    }));
+    document.getElementById('clearTextBtn').addEventListener('click', () => { document.getElementById('ttsInput').value = ''; updateMetrics(); });
+
+    ['slSpeed', 'slPitch', 'slWarmth', 'slStability', 'slPause'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => { syncSlidersUI(); updateMetrics(); });
+    });
+    document.getElementById('resetBtn').addEventListener('click', () => { syncActiveVoice(); toast('Reset to voice defaults.'); });
+
+    document.querySelectorAll('.fmt-pill').forEach(b => b.addEventListener('click', () => {
+      state.format = b.dataset.fmt;
+      document.querySelectorAll('.fmt-pill').forEach(x => {
+        const on = x.dataset.fmt === state.format;
+        x.className = `fmt-pill py-1.5 rounded-md text-[12px] font-medium ${on ? 'bg-white shadow-sm text-[#0f0f10]' : 'text-[#777169]'}`;
+      });
+      document.getElementById('dockFmtBadge').textContent = state.format.toUpperCase();
+    }));
+
+    document.getElementById('generateBtn').addEventListener('click', () => {
+      const text = document.getElementById('ttsInput').value.trim();
+      if (!text) { toast('Write or paste English text first.'); return; }
+      const v = activeVoice();
+      const speed = Number(document.getElementById('slSpeed').value);
+      const pitch = Number(document.getElementById('slPitch').value);
+      document.getElementById('dockDownloadBtn').disabled = false;
+      state.history.unshift({
+        id: 'h_' + Date.now(), voiceId: v.id, voiceName: v.name, seed: v.seed, accent: v.accent, gender: v.gender,
+        pitch, speed, chars: text.length, format: state.format, text,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      if (state.history.length > 50) state.history.pop();
+      saveJSON('vf2_history', state.history);
+      updateCounts(); renderInspectorHistory();
+      speak(text, { name: v.name, seed: v.seed, accent: v.accent, gender: v.gender, pitch, speed, sub: 'Generating preview...' });
+    });
+
+    document.getElementById('dockPlayBtn').addEventListener('click', () => state.playing ? stopSpeech() : document.getElementById('generateBtn').click());
+    document.getElementById('dockPrevBtn').addEventListener('click', () => document.getElementById('generateBtn').click());
+    document.getElementById('dockDownloadBtn').addEventListener('click', () => toast(`Connect Kaggle Kokoro-82M URL on Vercel to export real .${state.format.toUpperCase()}.`));
+
+    ['mixA', 'mixB', 'mixC', 'mixWA', 'mixWB', 'mixWC', 'dPitch', 'dSpeed', 'dWarmth', 'dPause', 'dName'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateDesign);
+      document.getElementById(id).addEventListener('change', updateDesign);
+    });
+    document.getElementById('regenOrbBtn').addEventListener('click', () => {
+      state.designOrbSeed = 'orb_' + Date.now() + '_' + Math.random();
+      updateDesign();
+    });
+    document.getElementById('regenNameBtn').addEventListener('click', () => {
+      const g = document.getElementById('mixA').value.includes('m_') ? 'M' : 'F';
+      document.getElementById('dName').value = randomVoiceName(g);
+      updateDesign();
+    });
+    document.getElementById('randomizeBtn').addEventListener('click', () => {
+      const pick = () => KOKORO_BASE[Math.floor(Math.random() * KOKORO_BASE.length)].id;
+      const a = pick();
+      document.getElementById('mixA').value = a;
+      document.getElementById('mixB').value = pick();
+      document.getElementById('mixC').value = pick();
+      document.getElementById('mixWA').value = 40 + Math.floor(Math.random() * 45);
+      document.getElementById('mixWB').value = 15 + Math.floor(Math.random() * 35);
+      document.getElementById('mixWC').value = Math.floor(Math.random() * 25);
+      document.getElementById('dPitch').value = (0.86 + Math.random() * 0.28).toFixed(2);
+      document.getElementById('dSpeed').value = (0.9 + Math.random() * 0.2).toFixed(2);
+      document.getElementById('dName').value = randomVoiceName(a.includes('m_') ? 'M' : 'F');
+      state.designOrbSeed = 'rand_' + Date.now() + '_' + Math.random();
+      updateDesign();
+      toast('Generated new voice & portrait!');
+    });
+    document.getElementById('previewDesignBtn').addEventListener('click', () => {
+      const a = document.getElementById('mixA').value;
+      speak(document.getElementById('dPreviewText').value.trim(), {
+        name: document.getElementById('dName').value.trim() || 'Custom Voice',
+        seed: state.designOrbSeed,
+        accent: document.getElementById('dAccent').value,
+        gender: a.includes('m_') ? 'M' : 'F',
+        pitch: Number(document.getElementById('dPitch').value),
+        speed: Number(document.getElementById('dSpeed').value),
+        sub: 'Voice Design preview'
+      });
+    });
+    document.getElementById('saveDesignBtn').addEventListener('click', () => {
+      const blend = designBlend();
+      const name = document.getElementById('dName').value.trim() || randomVoiceName(blend[0].id.includes('m_') ? 'M' : 'F');
+      const nv = {
+        id: 'vc_' + Date.now(), name, seed: state.designOrbSeed,
+        category: document.getElementById('dCategory').value,
+        accent: document.getElementById('dAccent').value,
+        gender: blend[0].id.includes('m_') ? 'M' : 'F',
+        custom: true, fav: true,
+        desc: document.getElementById('dDesc').value.trim() || 'Custom blended Kokoro-82M English voice.',
+        blend, pitch: Number(document.getElementById('dPitch').value),
+        speed: Number(document.getElementById('dSpeed').value),
+        warmth: Number(document.getElementById('dWarmth').value),
+        pause: Number(document.getElementById('dPause').value)
+      };
+      state.voices.unshift(nv);
+      state.activeVoiceId = nv.id;
+      saveJSON('vf2_voices', state.voices);
+      updateCounts(); syncActiveVoice();
+      state.designOrbSeed = 'next_' + Date.now();
+      document.getElementById('dName').value = randomVoiceName('M');
+      document.getElementById('dDesc').value = '';
+      updateDesign();
+      toast(`Saved "${nv.name}" with unique portrait!`);
+      switchView('library');
+    });
+
+    document.getElementById('libSearch').addEventListener('input', e => { state.libQuery = e.target.value; renderLibrary(); });
+    document.querySelectorAll('.lib-filter').forEach(b => b.addEventListener('click', () => {
+      state.libFilter = b.dataset.f;
+      document.querySelectorAll('.lib-filter').forEach(x => {
+        const on = x.dataset.f === state.libFilter;
+        x.className = `lib-filter px-3.5 py-1.5 rounded-full text-[12.5px] font-medium shrink-0 ${on ? 'bg-[#0f0f10] text-white' : 'bg-[#f5f3f1] text-[#525252]'}`;
+      });
+      renderLibrary();
+    }));
+
+    document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+      state.history = []; saveJSON('vf2_history', state.history); updateCounts(); renderHistory(); renderInspectorHistory(); toast('History cleared.');
+    });
+
+    document.getElementById('saveServerBtn').addEventListener('click', () => {
+      const url = document.getElementById('serverUrlInput').value.trim().replace(/\/+$/, '');
+      if (url && !/^https:\/\/.+/.test(url)) { toast('Enter a valid https:// URL.'); return; }
+      state.serverUrl = url; saveJSON('vf2_server', url); syncServerUI(); toast(url ? 'Server URL saved!' : 'Browser preview active.');
+    });
+    document.getElementById('resetServerBtn').addEventListener('click', () => {
+      state.serverUrl = ''; saveJSON('vf2_server', ''); syncServerUI(); toast('Switched to browser preview.');
+    });
+
+    document.getElementById('importInput').addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const p = JSON.parse(r.result);
+          const list = Array.isArray(p) ? p : p.voices;
+          if (!Array.isArray(list) || !list.length) throw new Error();
+          state.voices = list; state.activeVoiceId = list[0].id;
+          saveJSON('vf2_voices', list); syncActiveVoice(); updateCounts(); toast(`Imported ${list.length} voices.`);
+        } catch { toast('Invalid JSON file.'); }
+      };
+      r.readAsText(f);
+    });
+
+    // --- Boot ---
+    initEq();
+    initDesign();
+    syncActiveVoice();
+    updateCounts();
+    renderInspectorHistory();
+    syncServerUI();
+    lucide.createIcons();
+
+    // =========================================================================
+    // LIVE KAGGLE KOKORO-82M INTEGRATION (Vercel Production Frontend)
+    // - IndexedDB stores finished MP3/WAV blobs permanently on your device
+    // - Refreshing or closing the tab NEVER loses your voices, text, or active job
+    // - Preview & Generate use the EXACT same blended voice tensor & seed
+    // =========================================================================
+    const VF_DB_NAME = 'voiceforge_audio_db';
+    function openAudioDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(VF_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('blobs')) db.createObjectStore('blobs');
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function saveAudioBlob(id, blob) {
+      try {
+        const db = await openAudioDB();
+        await new Promise((res, rej) => {
+          const tx = db.transaction('blobs', 'readwrite');
+          tx.objectStore('blobs').put(blob, id);
+          tx.oncomplete = res;
+          tx.onerror = () => rej(tx.error);
+        });
+      } catch {}
+    }
+    async function getAudioBlob(id) {
+      try {
+        const db = await openAudioDB();
+        return await new Promise((res, rej) => {
+          const tx = db.transaction('blobs', 'readonly');
+          const r = tx.objectStore('blobs').get(id);
+          r.onsuccess = () => res(r.result || null);
+          r.onerror = () => rej(r.error);
+        });
+      } catch { return null; }
+    }
+
+    let currentAudioEl = null;
+    let currentBlobUrl = null;
+    let currentDownloadMeta = null;
+    let pollTimer = null;
+
+    // Persist draft script across refreshes
+    const savedDraft = loadJSON('vf2_draft_text', null);
+    if (typeof savedDraft === 'string' && savedDraft.length > 0) {
+      document.getElementById('ttsInput').value = savedDraft;
+      updateMetrics();
+    }
+    document.getElementById('ttsInput').addEventListener('input', () => {
+      saveJSON('vf2_draft_text', document.getElementById('ttsInput').value);
+    });
+
+    function playRealAudioBlob(blob, title, fmt, historyId) {
+      stopSpeech();
+      if (currentAudioEl) { currentAudioEl.pause(); currentAudioEl = null; }
+      if (currentBlobUrl) { URL.revokeObjectURL(currentBlobUrl); currentBlobUrl = null; }
+
+      currentBlobUrl = URL.createObjectURL(blob);
+      currentDownloadMeta = { url: currentBlobUrl, filename: `${title.replace(/[^a-z0-9]+/gi, '_').toLowerCase()}.${fmt}` };
+      document.getElementById('dockDownloadBtn').disabled = false;
+      document.getElementById('dockFmtBadge').textContent = fmt.toUpperCase();
+
+      const audio = new Audio(currentBlobUrl);
+      currentAudioEl = audio;
+      document.getElementById('dockTitle').textContent = title;
+      document.getElementById('dockSub').textContent = historyId ? 'Saved locally · Ready' : 'Kokoro-82M audio';
+
+      audio.onloadedmetadata = () => {
+        document.getElementById('dockTimeTotal').textContent = formatTime(audio.duration || 0);
+      };
+      audio.ontimeupdate = () => {
+        const d = audio.duration || 1;
+        const pct = Math.min(100, (audio.currentTime / d) * 100);
+        document.getElementById('dockProgressBar').style.width = `${pct}%`;
+        document.getElementById('dockTimeNow').textContent = formatTime(audio.currentTime);
+      };
+      audio.onplay = () => {
+        state.playing = true;
+        document.getElementById('dockEq').classList.add('eq-active');
+        document.getElementById('dockPlayBtn').innerHTML = '<i data-lucide="pause" class="w-3.5 h-3.5"></i>';
+        lucide.createIcons();
+      };
+      audio.onpause = audio.onended = () => {
+        state.playing = false;
+        document.getElementById('dockEq').classList.remove('eq-active');
+        document.getElementById('dockPlayBtn').innerHTML = '<i data-lucide="play" class="w-3.5 h-3.5 ml-0.5"></i>';
+        lucide.createIcons();
+      };
+      audio.play().catch(() => {});
+    }
+
+    async function checkServerHealth() {
+      const base = (state.serverUrl || '').trim().replace(/\/+$/, '');
+      if (!base) {
+        document.getElementById('sideEngineTitle').textContent = 'Browser Preview';
+        document.getElementById('sideEngineSub').textContent = 'Connect Kaggle URL in settings';
+        return false;
+      }
+      try {
+        const r = await fetch(`${base}/health`, { method: 'GET' });
+        const d = await r.json();
+        if (d.engine === 'kokoro-82m') {
+          document.getElementById('sideEngineTitle').textContent = `Kokoro-82M · ${d.gpus || 1} GPU`;
+          document.getElementById('sideEngineSub').textContent = `${d.total_vram_gb || 16} GB VRAM · Live`;
+          document.getElementById('serverStatusText').textContent = `Connected: ${d.gpus} GPU(s), ${d.total_vram_gb} GB VRAM on port ${d.port}`;
+          return true;
+        }
+      } catch {}
+      document.getElementById('sideEngineTitle').textContent = 'Server Offline';
+      document.getElementById('sideEngineSub').textContent = 'Start Kaggle cell & paste URL';
+      document.getElementById('serverStatusText').textContent = 'Could not reach server. Make sure Kaggle cell is running and URL ends with .com (no trailing /).';
+      return false;
+    }
+
+    function pollActiveJob(jobId, meta) {
+      clearInterval(pollTimer);
+      saveJSON('vf2_active_job', { jobId, meta });
+      const base = state.serverUrl.replace(/\/+$/, '');
+      pollTimer = setInterval(async () => {
+        try {
+          const r = await fetch(`${base}/jobs/${jobId}`);
+          if (r.status === 404) {
+            clearInterval(pollTimer);
+            saveJSON('vf2_active_job', null);
+            document.getElementById('genBtnText').textContent = 'Generate speech';
+            document.getElementById('dockSub').textContent = 'Job expired (server restarted)';
+            return;
+          }
+          const d = await r.json();
+          if (d.status === 'processing' || d.status === 'queued') {
+            const done = d.done_chunks || 0;
+            const tot = d.total_chunks || 1;
+            const pct = Math.round((done / Math.max(1, tot)) * 100);
+            document.getElementById('genBtnText').textContent = `Generating ${done}/${tot}...`;
+            document.getElementById('dockSub').textContent = `Chunk ${done} of ${tot} (${pct}%)`;
+            document.getElementById('dockProgressBar').style.width = `${pct}%`;
+          } else if (d.status === 'done') {
+            clearInterval(pollTimer);
+            saveJSON('vf2_active_job', null);
+            document.getElementById('genBtnText').textContent = 'Generate speech';
+            const ar = await fetch(`${base}/jobs/${jobId}/audio`);
+            const blob = await ar.blob();
+            const hId = 'h_' + Date.now();
+            await saveAudioBlob(hId, blob);
+
+            if (!meta.isPreview) {
+              state.history.unshift({
+                id: hId, voiceId: meta.voiceId, voiceName: meta.voiceName, seed: meta.seed,
+                accent: meta.accent, gender: meta.gender, pitch: meta.pitch, speed: meta.speed,
+                chars: meta.chars, format: d.format, text: meta.text, hasBlob: true,
+                duration: d.duration_sec, elapsed: d.elapsed_sec,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+              });
+              if (state.history.length > 50) state.history.pop();
+              saveJSON('vf2_history', state.history);
+              updateCounts(); renderInspectorHistory();
+            }
+            setOrb('dockOrbHost', meta.seed);
+            playRealAudioBlob(blob, meta.voiceName, d.format, hId);
+            toast(`Done in ${d.elapsed_sec}s (${d.duration_sec}s audio)`);
+          } else if (d.status === 'error') {
+            clearInterval(pollTimer);
+            saveJSON('vf2_active_job', null);
+            document.getElementById('genBtnText').textContent = 'Generate speech';
+            document.getElementById('dockSub').textContent = 'Generation error';
+            toast(`Error: ${d.error || 'Unknown'}`);
+          }
+        } catch {}
+      }, 900);
+    }
+
+    async function submitKokoroJob(payload, meta) {
+      const base = (state.serverUrl || '').trim().replace(/\/+$/, '');
+      if (!base) {
+        // Fallback preview when no Kaggle server is connected
+        speak(payload.text, { name: meta.voiceName, seed: meta.seed, accent: meta.accent, gender: meta.gender, pitch: meta.pitch, speed: meta.speed, sub: 'Browser preview (connect Kaggle for Kokoro-82M)' });
+        return;
+      }
+      try {
+        document.getElementById('genBtnText').textContent = 'Starting GPU...';
+        document.getElementById('dockSub').textContent = 'Sending locked voice tensor...';
+        const r = await fetch(`${base}/jobs`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const d = await r.json();
+        pollActiveJob(d.job_id, meta);
+      } catch (e) {
+        document.getElementById('genBtnText').textContent = 'Generate speech';
+        toast('Could not reach Kaggle server. Check Settings → URL.');
+      }
+    }
+
+    // Override main Generate button to use real Kaggle async jobs when connected
+    document.getElementById('generateBtn').addEventListener('click', (ev) => {
+      if (!state.serverUrl) return;
+      ev.stopImmediatePropagation();
+      const text = document.getElementById('ttsInput').value.trim();
+      if (!text) { toast('Write or paste English text first.'); return; }
+      const v = activeVoice();
+      const speed = Number(document.getElementById('slSpeed').value);
+      const pitch = Number(document.getElementById('slPitch').value);
+      const warmth = Number(document.getElementById('slWarmth').value);
+      const pause_ms = Number(document.getElementById('slPause').value);
+      const payload = {
+        text, voice_name: v.name, accent: v.accent, blend: v.blend || [{ id: 'af_heart', w: 100 }],
+        speed, pitch, warmth, pause_ms, format: state.format, seed: hashStr(v.id + '_' + v.seed) % 100000
+      };
+      submitKokoroJob(payload, { isPreview: false, voiceId: v.id, voiceName: v.name, seed: v.seed, accent: v.accent, gender: v.gender, pitch, speed, chars: text.length, text });
+    }, true);
+
+    // Override Voice Design Preview button -> exact Kokoro-82M sample when connected!
+    document.getElementById('previewDesignBtn').addEventListener('click', (ev) => {
+      if (!state.serverUrl) return;
+      ev.stopImmediatePropagation();
+      const text = document.getElementById('dPreviewText').value.trim();
+      const blend = designBlend();
+      const name = document.getElementById('dName').value.trim() || 'Custom Preview';
+      const accent = document.getElementById('dAccent').value;
+      const gender = blend[0].id.includes('m_') ? 'M' : 'F';
+      const speed = Number(document.getElementById('dSpeed').value);
+      const pitch = Number(document.getElementById('dPitch').value);
+      const warmth = Number(document.getElementById('dWarmth').value);
+      const pause_ms = Number(document.getElementById('dPause').value);
+      const payload = { text, voice_name: name, accent, blend, speed, pitch, warmth, pause_ms, format: 'mp3', seed: hashStr(state.designOrbSeed) % 100000 };
+      submitKokoroJob(payload, { isPreview: true, voiceId: 'preview', voiceName: name, seed: state.designOrbSeed, accent, gender, pitch, speed, chars: text.length, text });
+    }, true);
+
+    // Real MP3 / WAV download
+    document.getElementById('dockDownloadBtn').addEventListener('click', (ev) => {
+      if (!currentDownloadMeta) return;
+      ev.stopImmediatePropagation();
+      const a = document.createElement('a');
+      a.href = currentDownloadMeta.url;
+      a.download = currentDownloadMeta.filename;
+      a.click();
+      toast(`Downloaded ${currentDownloadMeta.filename}`);
+    }, true);
+
+    // Play/Pause real audio element when loaded
+    document.getElementById('dockPlayBtn').addEventListener('click', (ev) => {
+      if (!currentAudioEl) return;
+      ev.stopImmediatePropagation();
+      if (currentAudioEl.paused) currentAudioEl.play(); else currentAudioEl.pause();
+    }, true);
+
+    // Re-check health when saving URL
+    document.getElementById('saveServerBtn').addEventListener('click', () => setTimeout(checkServerHealth, 120));
+
+    // On page load: check Kaggle health & auto-resume any in-progress job after refresh!
+    checkServerHealth().then(ok => {
+      if (!ok) return;
+      const pending = loadJSON('vf2_active_job', null);
+      if (pending && pending.jobId) {
+        toast('Reconnecting to your active Kaggle job...');
+        pollActiveJob(pending.jobId, pending.meta);
+      }
+    });
+
+  </script>
+</body>
+</html>
