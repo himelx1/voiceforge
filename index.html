@@ -150,6 +150,17 @@
       50% { transform: scaleY(1); opacity: 1; }
     }
     .eq-active .eq-bar { animation: eqDance 0.85s ease-in-out infinite; }
+@keyframes vfSpin { to { transform: rotate(360deg); } }
+.vf-spin {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: vfSpin 0.7s linear infinite;
+  vertical-align: middle;
+}
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -1527,7 +1538,7 @@
         if (!v) return;
         const sample = `Hi, I'm ${v.name}. This is how my English voice sounds.`;
         if (state.serverUrl) {
-          submitKokoroJob({
+          runCachedPreview(e.currentTarget, {
             text: sample, voice_name: v.name, accent: v.accent, blend: v.blend || [{ id: 'af_heart', w: 100 }],
             speed: v.speed ?? 1.0, pitch: v.pitch ?? 1.0, warmth: v.warmth ?? 60, pause_ms: v.pause ?? 320,
             format: 'mp3', seed: hashStr(v.id + '_' + v.seed) % 100000
@@ -1584,11 +1595,11 @@
 
     // Quick Preview & Tune in Design buttons inside TTS Inspector
     document.getElementById('editInDesignBtn')?.addEventListener('click', () => switchView('design'));
-    document.getElementById('quickPreviewVoiceBtn')?.addEventListener('click', () => {
+    document.getElementById('quickPreviewVoiceBtn')?.addEventListener('click', (e) => {
       const v = activeVoice();
       const sample = `Hello, I'm ${v.name}. This is my locked voice profile ready for generation.`;
       if (state.serverUrl) {
-        submitKokoroJob({
+        runCachedPreview(e.currentTarget, {
           text: sample, voice_name: v.name, accent: v.accent, blend: v.blend || [{ id: 'af_heart', w: 100 }],
           speed: v.speed ?? 1.0, pitch: v.pitch ?? 1.0, warmth: v.warmth ?? 60, pause_ms: v.pause ?? 320,
           format: 'mp3', seed: hashStr(v.id + '_' + v.seed) % 100000
@@ -1703,7 +1714,10 @@
         document.getElementById('dockPlayBtn').innerHTML = '<i data-lucide="play" class="w-3.5 h-3.5 ml-0.5"></i>';
         lucide.createIcons();
       };
-      audio.play().catch(() => {});
+      audio.play().catch(() => {
+    document.getElementById('dockSub').textContent = 'Ready · Tap ▶ Play below';
+    toast('Audio ready — tap ▶ Play in the bottom bar');
+  });
     }
 
     async function checkServerHealth() {
@@ -1729,7 +1743,43 @@
       return false;
     }
 
-    function pollActiveJob(jobId, meta) {
+    function previewCacheKey(payload) {
+  return 'prev_' + hashStr(JSON.stringify({
+    b: payload.blend, a: payload.accent, s: payload.speed,
+    p: payload.pitch, w: payload.warmth, pm: payload.pause_ms, t: payload.text
+  }));
+}
+let activePreviewBtn = null;
+function setPreviewLoading(btn, loading) {
+  if (!btn) return;
+  if (loading) {
+    if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="vf-spin"></span>';
+    activePreviewBtn = btn;
+  } else {
+    btn.disabled = false;
+    if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
+    if (activePreviewBtn === btn) activePreviewBtn = null;
+  }
+}
+async function runCachedPreview(btn, payload, meta) {
+  const key = previewCacheKey(payload);
+  meta.cacheKey = key;
+  meta.isPreview = true;
+  const cached = await getAudioBlob(key);
+  if (cached) {
+    setOrb('dockOrbHost', meta.seed);
+    playRealAudioBlob(cached, meta.voiceName, payload.format || 'mp3', key);
+    document.getElementById('dockSub').textContent = 'Preview · Instant local cache';
+    return;
+  }
+  setPreviewLoading(btn, true);
+  document.getElementById('dockSub').textContent = `Generating preview for ${meta.voiceName}...`;
+  await runCachedPreview(ev.currentTarget, payload, meta);
+}
+
+function pollActiveJob(jobId, meta) {
       clearInterval(pollTimer);
       saveJSON('vf2_active_job', { jobId, meta });
       const base = state.serverUrl.replace(/\/+$/, '');
@@ -1740,7 +1790,7 @@
             clearInterval(pollTimer);
             saveJSON('vf2_active_job', null);
             document.getElementById('genBtnText').textContent = 'Generate speech';
-            document.getElementById('dockSub').textContent = 'Job expired (server restarted)';
+            document.getElementById('dockSub').textContent = 'Job expired (server restarted)'; setPreviewLoading(activePreviewBtn, false);
             return;
           }
           const d = await r.json();
@@ -1779,7 +1829,7 @@
             clearInterval(pollTimer);
             saveJSON('vf2_active_job', null);
             document.getElementById('genBtnText').textContent = 'Generate speech';
-            document.getElementById('dockSub').textContent = 'Generation error';
+            document.getElementById('dockSub').textContent = 'Generation error'; setPreviewLoading(activePreviewBtn, false);
             toast(`Error: ${d.error || 'Unknown'}`);
           }
         } catch {}
@@ -1806,7 +1856,7 @@
         pollActiveJob(d.job_id, meta);
       } catch (e) {
         document.getElementById('genBtnText').textContent = 'Generate speech';
-        toast('Could not reach Kaggle server. Check Settings → URL.');
+        toast('Could not reach Kaggle server. Check Settings → URL.'); setPreviewLoading(activePreviewBtn, false);
       }
     }
 
