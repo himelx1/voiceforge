@@ -153,8 +153,9 @@
     @keyframes vfSpin { to { transform: rotate(360deg); } }
     .vf-spin {
       display: inline-block;
-      width: 13px;
-      height: 13px;
+      width: 14px;
+      height: 14px;
+      color: #0f0f10;
       border: 2px solid currentColor;
       border-top-color: transparent;
       border-radius: 50%;
@@ -1144,8 +1145,10 @@
       grid.querySelectorAll('.prev-btn').forEach(b => b.addEventListener('click', () => {
         const v = state.voices.find(x => x.id === b.dataset.id);
         if (!v) return;
-        const sample = `Hi, I'm ${v.name}. Here is a quick preview of my English voice.`;
-        if (state.serverUrl) {
+        const sample = `Hi, I'm ${v.name}. This is how my English voice sounds.`;
+        const srv = (state.serverUrl || loadJSON('vf2_server', '') || '').trim();
+        if (srv) {
+          state.serverUrl = srv;
           runCachedPreview(b, {
             text: sample, voice_name: v.name, accent: v.accent, blend: v.blend || [{ id: 'af_heart', w: 100 }],
             speed: v.speed ?? 1.0, pitch: v.pitch ?? 1.0, warmth: v.warmth ?? 60, pause_ms: v.pause ?? 320,
@@ -1561,7 +1564,9 @@
         const v = state.voices.find(x => x.id === b.dataset.id);
         if (!v) return;
         const sample = `Hi, I'm ${v.name}. This is how my English voice sounds.`;
-        if (state.serverUrl) {
+        const srv = (state.serverUrl || loadJSON('vf2_server', '') || '').trim();
+        if (srv) {
+          state.serverUrl = srv;
           runCachedPreview(b, {
             text: sample, voice_name: v.name, accent: v.accent, blend: v.blend || [{ id: 'af_heart', w: 100 }],
             speed: v.speed ?? 1.0, pitch: v.pitch ?? 1.0, warmth: v.warmth ?? 60, pause_ms: v.pause ?? 320,
@@ -1621,7 +1626,7 @@
     document.getElementById('editInDesignBtn')?.addEventListener('click', () => switchView('design'));
     document.getElementById('quickPreviewVoiceBtn')?.addEventListener('click', (e) => {
       const v = activeVoice();
-      const sample = `Hello, I'm ${v.name}. This is my locked voice profile ready for generation.`;
+      const sample = `Hi, I'm ${v.name}. This is how my English voice sounds.`;
       if (state.serverUrl) {
         runCachedPreview(e.currentTarget, {
           text: sample, voice_name: v.name, accent: v.accent, blend: v.blend || [{ id: 'af_heart', w: 100 }],
@@ -1768,38 +1773,46 @@
     }
 
     // Deterministic IndexedDB cache + loading spinner for previews
-    function previewCacheKey(payload) {
+    function previewCacheKey(payload, voiceId) {
       return 'prev_' + hashStr(JSON.stringify({
-        b: payload.blend, a: payload.accent, s: payload.speed,
-        p: payload.pitch, w: payload.warmth, pm: payload.pause_ms, t: payload.text
+        v: voiceId || '', b: payload.blend, a: payload.accent, s: payload.speed,
+        p: payload.pitch, w: payload.warmth, pm: payload.pause_ms
       }));
     }
     let activePreviewBtn = null;
     function setPreviewLoading(btn, loading) {
-      if (!btn) return;
       if (loading) {
+        if (activePreviewBtn && activePreviewBtn !== btn) {
+          activePreviewBtn.disabled = false;
+          if (activePreviewBtn.dataset.origHtml) activePreviewBtn.innerHTML = activePreviewBtn.dataset.origHtml;
+          activePreviewBtn = null;
+        }
+        if (!btn) return;
         if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
         btn.disabled = true;
         btn.innerHTML = '<span class="vf-spin"></span>';
         activePreviewBtn = btn;
       } else {
-        btn.disabled = false;
-        if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
-        if (activePreviewBtn === btn) activePreviewBtn = null;
+        const target = btn || activePreviewBtn;
+        if (!target) return;
+        target.disabled = false;
+        if (target.dataset.origHtml) target.innerHTML = target.dataset.origHtml;
+        if (activePreviewBtn === target) activePreviewBtn = null;
       }
     }
     async function runCachedPreview(btn, payload, meta) {
-      const key = previewCacheKey(payload);
+      const key = previewCacheKey(payload, meta.voiceId);
       meta.cacheKey = key;
       meta.isPreview = true;
+      setPreviewLoading(btn, true);
       const cached = await getAudioBlob(key);
       if (cached) {
+        setPreviewLoading(btn, false);
         setOrb('dockOrbHost', meta.seed);
         playRealAudioBlob(cached, meta.voiceName, payload.format || 'mp3', key);
         document.getElementById('dockSub').textContent = 'Preview · Instant local cache';
         return;
       }
-      setPreviewLoading(btn, true);
       document.getElementById('dockSub').textContent = `Generating preview for ${meta.voiceName}...`;
       await submitKokoroJob(payload, meta);
     }
