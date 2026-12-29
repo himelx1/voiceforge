@@ -368,51 +368,30 @@
               </div>
             </div>
 
-            <!-- Precision Voice Controls -->
-            <div class="space-y-2.5 pt-0.5">
-              <div>
-                <div class="flex justify-between items-center text-[12px] mb-1">
-                  <span class="font-medium text-[#0f0f10]">Speed</span>
-                  <span id="lblSpeed" class="font-mono-ui text-[11px] text-[#777169]">1.00×</span>
-                </div>
-                <input id="slSpeed" type="range" min="0.7" max="1.4" step="0.02" value="1.0" class="el-range" />
-                <div class="flex justify-between text-[10.5px] text-[#9c968f] mt-1"><span>Slower</span><span>Faster</span></div>
+            <!-- Locked voice profile summary (all tuning lives in Voice Design) -->
+            <div class="rounded-xl bg-[#fdfcfc] border border-[#efefef] p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11.5px] font-medium text-[#525252]">Locked Voice Profile</span>
+                <button id="editInDesignBtn" class="text-[11px] font-medium text-[#0f0f10] hover:underline">Tune in Design</button>
               </div>
-
-              <div>
-                <div class="flex justify-between items-center text-[12px] mb-1">
-                  <span class="font-medium text-[#0f0f10]">Pitch</span>
-                  <span id="lblPitch" class="font-mono-ui text-[11px] text-[#777169]">1.00×</span>
-                </div>
-                <input id="slPitch" type="range" min="0.7" max="1.35" step="0.01" value="1.0" class="el-range" />
-                <div class="flex justify-between text-[10.5px] text-[#9c968f] mt-1"><span>Deeper</span><span>Higher</span></div>
+              <div class="grid grid-cols-2 gap-1.5 text-[11.5px]">
+                <div class="px-2 py-1 rounded-md bg-[#f5f3f1] flex justify-between"><span class="text-[#777169]">Speed</span><span id="lblSpeed" class="font-mono-ui text-[#0f0f10]">1.00×</span></div>
+                <div class="px-2 py-1 rounded-md bg-[#f5f3f1] flex justify-between"><span class="text-[#777169]">Pitch</span><span id="lblPitch" class="font-mono-ui text-[#0f0f10]">1.00×</span></div>
+                <div class="px-2 py-1 rounded-md bg-[#f5f3f1] flex justify-between"><span class="text-[#777169]">Warmth</span><span id="lblWarmth" class="font-mono-ui text-[#0f0f10]">60%</span></div>
+                <div class="px-2 py-1 rounded-md bg-[#f5f3f1] flex justify-between"><span class="text-[#777169]">Pause</span><span id="lblPause" class="font-mono-ui text-[#0f0f10]">320ms</span></div>
               </div>
-
-              <div>
-                <div class="flex justify-between items-center text-[12px] mb-1">
-                  <span class="font-medium text-[#0f0f10]">Warmth</span>
-                  <span id="lblWarmth" class="font-mono-ui text-[11px] text-[#777169]">60%</span>
-                </div>
-                <input id="slWarmth" type="range" min="0" max="100" step="1" value="60" class="el-range" />
-                <div class="flex justify-between text-[10.5px] text-[#9c968f] mt-1"><span>Crisp</span><span>Warm</span></div>
-              </div>
-
-              <div>
-                <div class="flex justify-between items-center text-[12px] mb-1">
-                  <span class="font-medium text-[#0f0f10]">Stability</span>
-                  <span id="lblStability" class="font-mono-ui text-[11px] text-[#777169]">72%</span>
-                </div>
-                <input id="slStability" type="range" min="20" max="100" step="1" value="72" class="el-range" />
-                <div class="flex justify-between text-[10.5px] text-[#9c968f] mt-1"><span>More variable</span><span>More stable</span></div>
-              </div>
-
-              <div>
-                <div class="flex justify-between items-center text-[12px] mb-1">
-                  <span class="font-medium text-[#0f0f10]">Sentence Pause</span>
-                  <span id="lblPause" class="font-mono-ui text-[11px] text-[#777169]">320 ms</span>
-                </div>
-                <input id="slPause" type="range" min="100" max="900" step="20" value="320" class="el-range" />
-              </div>
+              <button id="quickPreviewVoiceBtn" class="w-full btn-outline py-1.5 text-[12px] flex items-center justify-center gap-1.5 mt-1">
+                <i data-lucide="play" class="w-3 h-3"></i> Preview selected voice
+              </button>
+            </div>
+            <!-- Hidden backing inputs kept synced for JS calculations -->
+            <div class="hidden">
+              <input id="slSpeed" type="range" min="0.7" max="1.4" step="0.02" value="1.0" />
+              <input id="slPitch" type="range" min="0.7" max="1.35" step="0.01" value="1.0" />
+              <input id="slWarmth" type="range" min="0" max="100" step="1" value="60" />
+              <input id="slStability" type="range" min="20" max="100" step="1" value="72" />
+              <input id="slPause" type="range" min="100" max="900" step="20" value="320" />
+              <span id="lblStability">72%</span>
             </div>
 
             <!-- Output Format Toggle -->
@@ -420,7 +399,7 @@
               <div class="flex items-center justify-between">
                 <span class="text-[12px] font-medium text-[#0f0f10]">Output format</span>
                 <button id="resetBtn" class="text-[11.5px] text-[#777169] hover:text-[#0f0f10] flex items-center gap-1 transition">
-                  <i data-lucide="rotate-ccw" class="w-3 h-3"></i> Reset values
+                  <i data-lucide="refresh-cw" class="w-3 h-3"></i> Reload voice
                 </button>
               </div>
               <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#f5f3f1] rounded-lg">
@@ -447,6 +426,12 @@
               <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
               <span>Randomize voice & orb</span>
             </button>
+          </div>
+
+          <!-- Proper Auto-Setting Presets (not random) -->
+          <div class="space-y-2">
+            <div class="text-[11.5px] font-medium text-[#777169] uppercase tracking-wider">Quick Auto-Settings (Realistic Presets)</div>
+            <div id="presetStrip" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-6 items-start">
@@ -527,28 +512,19 @@
                     </button>
                   </div>
                   <input id="dName" type="text" value="Julian" class="w-full px-3 py-2 rounded-lg border border-[#e7e5e4] text-[13.5px] outline-none focus:border-[#0f0f10]" />
+                  <p id="dupNameWarn" class="hidden text-[11.5px] text-[#dc2626] mt-1 font-medium">⚠ A voice with this name already exists. Choose a unique name.</p>
                 </div>
 
-                <div class="grid grid-cols-2 gap-3">
+                <div class="space-y-3">
                   <div>
-                    <label for="dCategory" class="block text-[12px] font-medium text-[#525252] mb-1">Use Case</label>
-                    <select id="dCategory" class="w-full px-2.5 py-2 rounded-lg border border-[#e7e5e4] bg-white text-[13px] outline-none">
-                      <option>Narrative</option>
-                      <option>Conversational</option>
-                      <option>Podcast</option>
-                      <option>Calm</option>
-                      <option>Documentary</option>
-                      <option>News</option>
-                      <option>Energetic</option>
-                    </select>
+                    <label class="block text-[12px] font-medium text-[#525252] mb-1.5">Use Case</label>
+                    <input id="dCategory" type="hidden" value="Narrative" />
+                    <div id="dCategoryPills" class="flex flex-wrap gap-1.5"></div>
                   </div>
                   <div>
-                    <label for="dAccent" class="block text-[12px] font-medium text-[#525252] mb-1">Accent</label>
-                    <select id="dAccent" class="w-full px-2.5 py-2 rounded-lg border border-[#e7e5e4] bg-white text-[13px] outline-none">
-                      <option value="American">American</option>
-                      <option value="British">British</option>
-                      <option value="Transatlantic">Transatlantic</option>
-                    </select>
+                    <label class="block text-[12px] font-medium text-[#525252] mb-1.5">Accent</label>
+                    <input id="dAccent" type="hidden" value="American" />
+                    <div id="dAccentPills" class="flex flex-wrap gap-1.5"></div>
                   </div>
                 </div>
 
@@ -711,6 +687,52 @@
       </button>
     </div>
   </footer>
+
+  <!-- Voice Picker Bottom Sheet (ElevenLabs-style quick selector) -->
+  <div id="voiceSheetBackdrop" class="fixed inset-0 bg-black/30 backdrop-blur-[1px] z-[80] hidden items-end sm:items-center justify-center">
+    <div id="voiceSheetPanel" class="w-full sm:max-w-lg bg-white rounded-t-3xl sm:rounded-2xl border border-[#e7e5e4] shadow-2xl flex flex-col max-h-[82vh] overflow-hidden transform transition-transform duration-200">
+      <!-- Drag handle (mobile) -->
+      <div class="sm:hidden flex justify-center pt-2.5 pb-1"><span class="w-10 h-1 rounded-full bg-[#dedad6]"></span></div>
+
+      <div class="px-5 py-3 border-b border-[#efefef] flex items-center justify-between">
+        <div>
+          <h3 class="text-[15px] font-semibold text-[#0f0f10]">Select a voice</h3>
+          <p class="text-[11.5px] text-[#777169]">Tap play to preview or tap any voice to use it</p>
+        </div>
+        <button id="closeVoiceSheetBtn" class="p-1.5 rounded-full hover:bg-[#f5f3f1]" aria-label="Close voice picker">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="px-5 py-3 space-y-2.5 border-b border-[#f3f2f0]">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-[#777169] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="sheetSearch" type="text" placeholder="Search voices by name or style..." class="w-full pl-9 pr-4 py-2 rounded-full border border-[#e7e5e4] bg-[#fdfcfc] text-[13px] outline-none focus:border-[#0f0f10]" />
+        </div>
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <!-- Easy Gender Switch -->
+          <div class="inline-flex p-0.5 rounded-full bg-[#f5f3f1] shrink-0">
+            <button class="sheet-gender px-2.5 py-1 rounded-full text-[11.5px] font-medium bg-white shadow-sm text-[#0f0f10]" data-g="all">All</button>
+            <button class="sheet-gender px-2.5 py-1 rounded-full text-[11.5px] font-medium text-[#777169]" data-g="F">Female</button>
+            <button class="sheet-gender px-2.5 py-1 rounded-full text-[11.5px] font-medium text-[#777169]" data-g="M">Male</button>
+          </div>
+          <!-- Quick Categories -->
+          <button class="sheet-cat px-2.5 py-1 rounded-full text-[11.5px] font-medium bg-[#0f0f10] text-white shrink-0" data-c="all">All</button>
+          <button class="sheet-cat px-2.5 py-1 rounded-full text-[11.5px] font-medium bg-[#f5f3f1] text-[#525252] shrink-0" data-c="fav">Favorites</button>
+          <button class="sheet-cat px-2.5 py-1 rounded-full text-[11.5px] font-medium bg-[#f5f3f1] text-[#525252] shrink-0" data-c="custom">My Voices</button>
+        </div>
+      </div>
+
+      <div id="sheetVoiceList" class="flex-1 overflow-y-auto px-3 py-2 space-y-1"></div>
+
+      <div class="px-5 py-3 border-t border-[#efefef] bg-[#fdfcfc] flex items-center justify-between">
+        <span id="sheetCountLabel" class="text-[11.5px] text-[#777169]">0 voices</span>
+        <button id="sheetCreateVoiceBtn" class="btn-primary px-3.5 py-1.5 text-[12px] flex items-center gap-1">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i> Design new voice
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Toast -->
   <div id="toast" class="fixed bottom-20 right-5 z-[100] px-4 py-2 rounded-full bg-[#0f0f10] text-white text-[12.5px] font-medium shadow-lg transform translate-y-6 opacity-0 transition-all duration-200 pointer-events-none"></div>
@@ -1369,6 +1391,215 @@
       };
       r.readAsText(f);
     });
+
+    // =========================================================================
+    // V2 UX UPGRADES: Bottom Sheet Voice Picker, Auto-Setting Presets,
+    // Light Pill Selectors (no dark native dropdowns), Duplicate Name Detection
+    // =========================================================================
+    const DESIGN_CATEGORIES = ['Narrative', 'Conversational', 'Podcast', 'Calm', 'Documentary', 'News', 'Energetic'];
+    const DESIGN_ACCENTS = ['American', 'British', 'Transatlantic'];
+
+    const AUTO_PRESETS = [
+      { label: 'Warm Audiobook', name: 'Eleanor', cat: 'Narrative', accent: 'American', a: 'af_heart', wa: 65, b: 'af_bella', wb: 25, c: 'af_sarah', wc: 10, pitch: 0.99, speed: 0.95, warmth: 70, pause: 360, desc: 'Warm, intimate pacing ideal for long audiobooks.' },
+      { label: 'Calm Documentary', name: 'Nathan', cat: 'Documentary', accent: 'American', a: 'am_michael', wa: 70, b: 'am_adam', wb: 25, c: 'bm_george', wc: 5, pitch: 0.91, speed: 0.94, warmth: 74, pause: 400, desc: 'Deep, calm authority for documentaries and essays.' },
+      { label: 'British Storyteller', name: 'Alistair', cat: 'Narrative', accent: 'British', a: 'bm_george', wa: 75, b: 'bm_lewis', wb: 20, c: 'am_michael', wc: 5, pitch: 0.93, speed: 0.95, warmth: 66, pause: 380, desc: 'Classic British baritone with crisp articulation.' },
+      { label: 'Bright Podcast', name: 'Tessa', cat: 'Podcast', accent: 'American', a: 'af_bella', wa: 60, b: 'af_heart', wb: 30, c: 'bf_emma', wc: 10, pitch: 1.04, speed: 1.05, warmth: 50, pause: 250, desc: 'Upbeat, natural conversational energy for podcasts.' },
+      { label: 'Crisp News', name: 'Owen', cat: 'News', accent: 'Transatlantic', a: 'am_adam', wa: 55, b: 'bm_lewis', wb: 35, c: 'am_michael', wc: 10, pitch: 0.96, speed: 1.07, warmth: 44, pause: 220, desc: 'Clear broadcast rhythm suited for updates and summaries.' },
+      { label: 'Soft UK Host', name: 'Hazel', cat: 'Calm', accent: 'British', a: 'bf_emma', wa: 65, b: 'bf_isabella', wb: 30, c: 'af_heart', wc: 5, pitch: 1.02, speed: 0.96, warmth: 64, pause: 340, desc: 'Gentle, refined British tone for guides and learning.' },
+      { label: 'Deep Trailer', name: 'Gideon', cat: 'Energetic', accent: 'American', a: 'am_fenrir', wa: 65, b: 'am_michael', wb: 30, c: 'bm_george', wc: 5, pitch: 0.85, speed: 0.92, warmth: 80, pause: 440, desc: 'Rich, resonant low voice with dramatic presence.' }
+    ];
+
+    function renderDesignPillGroups() {
+      const catEl = document.getElementById('dCategoryPills');
+      const curCat = document.getElementById('dCategory').value || 'Narrative';
+      catEl.innerHTML = DESIGN_CATEGORIES.map(c =>
+        `<button type="button" class="d-cat-pill px-2.5 py-1 rounded-full text-[11.5px] font-medium transition ${c === curCat ? 'bg-[#0f0f10] text-white' : 'bg-[#f5f3f1] text-[#525252] hover:bg-[#e8e5e1]'}" data-v="${c}">${c}</button>`
+      ).join('');
+      catEl.querySelectorAll('.d-cat-pill').forEach(b => b.addEventListener('click', () => {
+        document.getElementById('dCategory').value = b.dataset.v;
+        renderDesignPillGroups();
+      }));
+
+      const accEl = document.getElementById('dAccentPills');
+      const curAcc = document.getElementById('dAccent').value || 'American';
+      accEl.innerHTML = DESIGN_ACCENTS.map(a =>
+        `<button type="button" class="d-acc-pill px-3 py-1 rounded-full text-[11.5px] font-medium transition ${a === curAcc ? 'bg-[#0f0f10] text-white' : 'bg-[#f5f3f1] text-[#525252] hover:bg-[#e8e5e1]'}" data-v="${a}">${a}</button>`
+      ).join('');
+      accEl.querySelectorAll('.d-acc-pill').forEach(b => b.addEventListener('click', () => {
+        document.getElementById('dAccent').value = b.dataset.v;
+        renderDesignPillGroups();
+      }));
+    }
+
+    function renderPresetStrip() {
+      const strip = document.getElementById('presetStrip');
+      strip.innerHTML = AUTO_PRESETS.map((pr, idx) =>
+        `<button type="button" class="preset-chip shrink-0 px-3 py-1.5 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#f5f3f1] text-[12px] font-medium transition" data-idx="${idx}">${pr.label}</button>`
+      ).join('');
+      strip.querySelectorAll('.preset-chip').forEach(btn => btn.addEventListener('click', () => {
+        const pr = AUTO_PRESETS[Number(btn.dataset.idx)];
+        document.getElementById('mixA').value = pr.a;
+        document.getElementById('mixWA').value = pr.wa;
+        document.getElementById('mixB').value = pr.b;
+        document.getElementById('mixWB').value = pr.wb;
+        document.getElementById('mixC').value = pr.c;
+        document.getElementById('mixWC').value = pr.wc;
+        document.getElementById('dPitch').value = pr.pitch;
+        document.getElementById('dSpeed').value = pr.speed;
+        document.getElementById('dWarmth').value = pr.warmth;
+        document.getElementById('dPause').value = pr.pause;
+        document.getElementById('dCategory').value = pr.cat;
+        document.getElementById('dAccent').value = pr.accent;
+        document.getElementById('dDesc').value = pr.desc;
+        document.getElementById('dName').value = pr.name;
+        state.designOrbSeed = 'preset_' + pr.name.toLowerCase() + '_' + Date.now();
+        renderDesignPillGroups();
+        updateDesign();
+        checkDuplicateVoiceName();
+        toast(`Applied "${pr.label}" preset`);
+      }));
+    }
+
+    function checkDuplicateVoiceName() {
+      const val = document.getElementById('dName').value.trim().toLowerCase();
+      const dup = val.length > 0 && state.voices.some(v => v.name.trim().toLowerCase() === val);
+      const warn = document.getElementById('dupNameWarn');
+      const saveBtn = document.getElementById('saveDesignBtn');
+      const input = document.getElementById('dName');
+      if (warn) warn.classList.toggle('hidden', !dup);
+      if (saveBtn) {
+        saveBtn.disabled = dup;
+        saveBtn.classList.toggle('opacity-40', dup);
+        saveBtn.classList.toggle('pointer-events-none', dup);
+      }
+      if (input) input.classList.toggle('border-[#dc2626]', dup);
+      return dup;
+    }
+    document.getElementById('dName').addEventListener('input', checkDuplicateVoiceName);
+    document.getElementById('saveDesignBtn').addEventListener('click', (ev) => {
+      if (checkDuplicateVoiceName()) {
+        ev.stopImmediatePropagation();
+        toast('Name already exists! Pick a unique name.');
+      }
+    }, true);
+
+    // Override TTS voice selector pills -> open Bottom Sheet Picker instead of navigating away!
+    const sheetState = { q: '', gender: 'all', cat: 'all' };
+
+    function renderVoiceSheet() {
+      const q = sheetState.q.trim().toLowerCase();
+      const list = state.voices.filter(v => {
+        if (sheetState.gender !== 'all' && v.gender !== sheetState.gender) return false;
+        if (sheetState.cat === 'fav' && !v.fav) return false;
+        if (sheetState.cat === 'custom' && !v.custom) return false;
+        if (q && !`${v.name} ${v.category} ${v.accent} ${v.desc || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById('sheetCountLabel').textContent = `${list.length} voice${list.length === 1 ? '' : 's'}`;
+      const host = document.getElementById('sheetVoiceList');
+      if (!list.length) {
+        host.innerHTML = '<div class="py-10 text-center text-[13px] text-[#777169]">No voices match this filter.</div>';
+        return;
+      }
+      host.innerHTML = list.map(v => {
+        const selected = v.id === state.activeVoiceId;
+        return `
+          <div class="sheet-row flex items-center gap-3 p-2.5 rounded-xl cursor-pointer transition ${selected ? 'bg-[#f5f3f1]' : 'hover:bg-[#faf9f8]'}" data-id="${v.id}">
+            <span class="voice-orb w-10 h-10">${buildOrbSVG(v.seed)}</span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[13.5px] font-semibold text-[#0f0f10] truncate">${v.name}</span>
+                ${selected ? '<span class="px-1.5 py-0.5 rounded bg-[#0f0f10] text-white text-[9.5px] font-medium">Active</span>' : ''}
+              </div>
+              <div class="text-[11.5px] text-[#777169] truncate">${v.category} · ${v.accent} · ${v.gender === 'M' ? 'Male' : 'Female'}</div>
+            </div>
+            <button type="button" class="sheet-play-btn w-8 h-8 rounded-full border border-[#e7e5e4] bg-white hover:bg-[#f5f3f1] flex items-center justify-center shrink-0" data-id="${v.id}" aria-label="Preview ${v.name}">
+              <i data-lucide="play" class="w-3.5 h-3.5 ml-0.5"></i>
+            </button>
+          </div>`;
+      }).join('');
+      lucide.createIcons();
+
+      host.querySelectorAll('.sheet-play-btn').forEach(b => b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const v = state.voices.find(x => x.id === b.dataset.id);
+        if (!v) return;
+        const sample = `Hi, I'm ${v.name}. This is how my English voice sounds.`;
+        if (state.serverUrl) {
+          submitKokoroJob({
+            text: sample, voice_name: v.name, accent: v.accent, blend: v.blend || [{ id: 'af_heart', w: 100 }],
+            speed: v.speed ?? 1.0, pitch: v.pitch ?? 1.0, warmth: v.warmth ?? 60, pause_ms: v.pause ?? 320,
+            format: 'mp3', seed: hashStr(v.id + '_' + v.seed) % 100000
+          }, { isPreview: true, voiceId: v.id, voiceName: v.name, seed: v.seed, accent: v.accent, gender: v.gender, pitch: v.pitch ?? 1.0, speed: v.speed ?? 1.0, chars: sample.length, text: sample });
+        } else {
+          speak(sample, { name: v.name, seed: v.seed, accent: v.accent, gender: v.gender, pitch: v.pitch ?? 1.0, speed: v.speed ?? 1.0, sub: 'Voice preview' });
+        }
+      }));
+
+      host.querySelectorAll('.sheet-row').forEach(row => row.addEventListener('click', () => {
+        state.activeVoiceId = row.dataset.id;
+        syncActiveVoice();
+        closeVoiceSheet();
+        toast(`Selected ${activeVoice().name}`);
+      }));
+    }
+
+    function openVoiceSheet() {
+      const bd = document.getElementById('voiceSheetBackdrop');
+      bd.classList.remove('hidden');
+      bd.classList.add('flex');
+      renderVoiceSheet();
+    }
+    function closeVoiceSheet() {
+      const bd = document.getElementById('voiceSheetBackdrop');
+      bd.classList.add('hidden');
+      bd.classList.remove('flex');
+    }
+
+    // Intercept clicks on composerVoiceBtn and inspVoiceCard (capture phase so they open bottom sheet)
+    document.getElementById('composerVoiceBtn').addEventListener('click', (e) => { e.stopImmediatePropagation(); openVoiceSheet(); }, true);
+    document.getElementById('inspVoiceCard').addEventListener('click', (e) => { e.stopImmediatePropagation(); openVoiceSheet(); }, true);
+    document.getElementById('closeVoiceSheetBtn').addEventListener('click', closeVoiceSheet);
+    document.getElementById('voiceSheetBackdrop').addEventListener('click', (e) => { if (e.target.id === 'voiceSheetBackdrop') closeVoiceSheet(); });
+    document.getElementById('sheetCreateVoiceBtn').addEventListener('click', () => { closeVoiceSheet(); switchView('design'); });
+    document.getElementById('sheetSearch').addEventListener('input', (e) => { sheetState.q = e.target.value; renderVoiceSheet(); });
+
+    document.querySelectorAll('.sheet-gender').forEach(b => b.addEventListener('click', () => {
+      sheetState.gender = b.dataset.g;
+      document.querySelectorAll('.sheet-gender').forEach(x => {
+        const on = x.dataset.g === sheetState.gender;
+        x.className = `sheet-gender px-2.5 py-1 rounded-full text-[11.5px] font-medium ${on ? 'bg-white shadow-sm text-[#0f0f10]' : 'text-[#777169]'}`;
+      });
+      renderVoiceSheet();
+    }));
+    document.querySelectorAll('.sheet-cat').forEach(b => b.addEventListener('click', () => {
+      sheetState.cat = b.dataset.c;
+      document.querySelectorAll('.sheet-cat').forEach(x => {
+        const on = x.dataset.c === sheetState.cat;
+        x.className = `sheet-cat px-2.5 py-1 rounded-full text-[11.5px] font-medium shrink-0 ${on ? 'bg-[#0f0f10] text-white' : 'bg-[#f5f3f1] text-[#525252]'}`;
+      });
+      renderVoiceSheet();
+    }));
+
+    // Quick Preview & Tune in Design buttons inside TTS Inspector
+    document.getElementById('editInDesignBtn').addEventListener('click', () => switchView('design'));
+    document.getElementById('quickPreviewVoiceBtn').addEventListener('click', () => {
+      const v = activeVoice();
+      const sample = `Hello, I'm ${v.name}. This is my locked voice profile ready for generation.`;
+      if (state.serverUrl) {
+        submitKokoroJob({
+          text: sample, voice_name: v.name, accent: v.accent, blend: v.blend || [{ id: 'af_heart', w: 100 }],
+          speed: v.speed ?? 1.0, pitch: v.pitch ?? 1.0, warmth: v.warmth ?? 60, pause_ms: v.pause ?? 320,
+          format: 'mp3', seed: hashStr(v.id + '_' + v.seed) % 100000
+        }, { isPreview: true, voiceId: v.id, voiceName: v.name, seed: v.seed, accent: v.accent, gender: v.gender, pitch: v.pitch ?? 1.0, speed: v.speed ?? 1.0, chars: sample.length, text: sample });
+      } else {
+        speak(sample, { name: v.name, seed: v.seed, accent: v.accent, gender: v.gender, pitch: v.pitch ?? 1.0, speed: v.speed ?? 1.0, sub: 'Previewing locked voice' });
+      }
+    });
+
+    renderDesignPillGroups();
+    renderPresetStrip();
+    checkDuplicateVoiceName();
 
     // --- Boot ---
     initEq();
