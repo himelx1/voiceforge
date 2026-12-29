@@ -1856,7 +1856,7 @@ function pollActiveJob(jobId, meta) {
         pollActiveJob(d.job_id, meta);
       } catch (e) {
         document.getElementById('genBtnText').textContent = 'Generate speech';
-        toast('Could not reach Kaggle server. Check Settings → URL.'); setPreviewLoading(activePreviewBtn, false);
+        toast('Error: ' + (e?.message || e)); setPreviewLoading(activePreviewBtn, false);
       }
     }
 
