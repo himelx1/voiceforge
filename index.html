@@ -353,37 +353,6 @@
               </button>
             </div>
 
-            <!-- Model Card -->
-            <div class="space-y-1.5">
-              <div class="text-[12px] font-medium text-[#525252]">Model</div>
-              <div class="studio-card p-3 flex items-center justify-between bg-[#fdfcfc]">
-                <div>
-                  <div class="text-[13px] font-semibold text-[#0f0f10] flex items-center gap-1.5">
-                    Kokoro-82M
-                    <span class="px-1.5 py-0.5 rounded bg-[#f5f3f1] text-[10px] font-medium text-[#525252]">v1.0</span>
-                  </div>
-                  <div class="text-[11.5px] text-[#777169] mt-0.5">High-speed human-like English</div>
-                </div>
-                <span class="px-2 py-0.5 rounded-full border border-[#e7e5e4] text-[10.5px] font-medium">24 kHz</span>
-              </div>
-            </div>
-
-            <!-- Locked voice profile summary (all tuning lives in Voice Design) -->
-            <div class="rounded-xl bg-[#fdfcfc] border border-[#efefef] p-3 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-[11.5px] font-medium text-[#525252]">Locked Voice Profile</span>
-                <button id="editInDesignBtn" class="text-[11px] font-medium text-[#0f0f10] hover:underline">Tune in Design</button>
-              </div>
-              <div class="grid grid-cols-2 gap-1.5 text-[11.5px]">
-                <div class="px-2 py-1 rounded-md bg-[#f5f3f1] flex justify-between"><span class="text-[#777169]">Speed</span><span id="lblSpeed" class="font-mono-ui text-[#0f0f10]">1.00×</span></div>
-                <div class="px-2 py-1 rounded-md bg-[#f5f3f1] flex justify-between"><span class="text-[#777169]">Pitch</span><span id="lblPitch" class="font-mono-ui text-[#0f0f10]">1.00×</span></div>
-                <div class="px-2 py-1 rounded-md bg-[#f5f3f1] flex justify-between"><span class="text-[#777169]">Warmth</span><span id="lblWarmth" class="font-mono-ui text-[#0f0f10]">60%</span></div>
-                <div class="px-2 py-1 rounded-md bg-[#f5f3f1] flex justify-between"><span class="text-[#777169]">Pause</span><span id="lblPause" class="font-mono-ui text-[#0f0f10]">320ms</span></div>
-              </div>
-              <button id="quickPreviewVoiceBtn" class="w-full btn-outline py-1.5 text-[12px] flex items-center justify-center gap-1.5 mt-1">
-                <i data-lucide="play" class="w-3 h-3"></i> Preview selected voice
-              </button>
-            </div>
             <!-- Hidden backing inputs kept synced for JS calculations -->
             <div class="hidden">
               <input id="slSpeed" type="range" min="0.7" max="1.4" step="0.02" value="1.0" />
@@ -391,16 +360,13 @@
               <input id="slWarmth" type="range" min="0" max="100" step="1" value="60" />
               <input id="slStability" type="range" min="20" max="100" step="1" value="72" />
               <input id="slPause" type="range" min="100" max="900" step="20" value="320" />
-              <span id="lblStability">72%</span>
+              <span id="lblSpeed">1.00×</span><span id="lblPitch">1.00×</span><span id="lblWarmth">60%</span><span id="lblPause">320 ms</span><span id="lblStability">72%</span>
             </div>
 
             <!-- Output Format Toggle -->
             <div class="pt-2.5 border-t border-[#efefef] space-y-1.5">
               <div class="flex items-center justify-between">
                 <span class="text-[12px] font-medium text-[#0f0f10]">Output format</span>
-                <button id="resetBtn" class="text-[11.5px] text-[#777169] hover:text-[#0f0f10] flex items-center gap-1 transition">
-                  <i data-lucide="refresh-cw" class="w-3 h-3"></i> Reload voice
-                </button>
               </div>
               <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#f5f3f1] rounded-lg">
                 <button class="fmt-pill py-1.5 rounded-md text-[12px] font-medium bg-white shadow-sm text-[#0f0f10]" data-fmt="mp3">MP3 · 96k</button>
@@ -1253,7 +1219,7 @@
     ['slSpeed', 'slPitch', 'slWarmth', 'slStability', 'slPause'].forEach(id => {
       document.getElementById(id).addEventListener('input', () => { syncSlidersUI(); updateMetrics(); });
     });
-    document.getElementById('resetBtn').addEventListener('click', () => { syncActiveVoice(); toast('Reset to voice defaults.'); });
+    document.getElementById('resetBtn')?.addEventListener('click', () => { syncActiveVoice(); toast('Reset to voice defaults.'); });
 
     document.querySelectorAll('.fmt-pill').forEach(b => b.addEventListener('click', () => {
       state.format = b.dataset.fmt;
@@ -1582,8 +1548,8 @@
     }));
 
     // Quick Preview & Tune in Design buttons inside TTS Inspector
-    document.getElementById('editInDesignBtn').addEventListener('click', () => switchView('design'));
-    document.getElementById('quickPreviewVoiceBtn').addEventListener('click', () => {
+    document.getElementById('editInDesignBtn')?.addEventListener('click', () => switchView('design'));
+    document.getElementById('quickPreviewVoiceBtn')?.addEventListener('click', () => {
       const v = activeVoice();
       const sample = `Hello, I'm ${v.name}. This is my locked voice profile ready for generation.`;
       if (state.serverUrl) {
