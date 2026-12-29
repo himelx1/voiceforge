@@ -340,18 +340,6 @@
 
           <!-- Inspector Settings Body -->
           <div id="inspSettings" class="flex-1 overflow-y-auto px-5 py-3 space-y-3.5">
-            <!-- Voice Selector Card -->
-            <div class="space-y-1.5">
-              <div class="text-[12px] font-medium text-[#525252]">Voice</div>
-              <button id="inspVoiceCard" class="w-full studio-card p-2.5 flex items-center gap-3 text-left">
-                <span id="inspOrbHost" class="voice-orb w-9 h-9"></span>
-                <div class="min-w-0 flex-1">
-                  <div id="inspVoiceName" class="text-[13.5px] font-medium text-[#0f0f10] truncate">Aria</div>
-                  <div id="inspVoiceMeta" class="text-[11.5px] text-[#777169] truncate">Narrator · American</div>
-                </div>
-                <i data-lucide="chevron-right" class="w-4 h-4 text-[#777169] shrink-0"></i>
-              </button>
-            </div>
 
             <!-- Hidden backing inputs kept synced for JS calculations -->
             <div class="hidden">
@@ -807,26 +795,73 @@
     }
 
     const KOKORO_BASE = [
+      // American Female (11)
       { id: 'af_heart', name: 'Heart (US F)', gender: 'F' },
+      { id: 'af_alloy', name: 'Alloy (US F)', gender: 'F' },
+      { id: 'af_aoede', name: 'Aoede (US F)', gender: 'F' },
       { id: 'af_bella', name: 'Bella (US F)', gender: 'F' },
+      { id: 'af_jessica', name: 'Jessica (US F)', gender: 'F' },
+      { id: 'af_kore', name: 'Kore (US F)', gender: 'F' },
       { id: 'af_nicole', name: 'Nicole (US F)', gender: 'F' },
+      { id: 'af_nova', name: 'Nova (US F)', gender: 'F' },
+      { id: 'af_river', name: 'River (US F)', gender: 'F' },
       { id: 'af_sarah', name: 'Sarah (US F)', gender: 'F' },
+      { id: 'af_sky', name: 'Sky (US F)', gender: 'F' },
+      // American Male (9)
       { id: 'am_adam', name: 'Adam (US M)', gender: 'M' },
-      { id: 'am_michael', name: 'Michael (US M)', gender: 'M' },
+      { id: 'am_echo', name: 'Echo (US M)', gender: 'M' },
+      { id: 'am_eric', name: 'Eric (US M)', gender: 'M' },
       { id: 'am_fenrir', name: 'Fenrir (US M)', gender: 'M' },
+      { id: 'am_liam', name: 'Liam (US M)', gender: 'M' },
+      { id: 'am_michael', name: 'Michael (US M)', gender: 'M' },
+      { id: 'am_onyx', name: 'Onyx (US M)', gender: 'M' },
+      { id: 'am_puck', name: 'Puck (US M)', gender: 'M' },
+      { id: 'am_santa', name: 'Santa (US M)', gender: 'M' },
+      // British Female (4)
+      { id: 'bf_alice', name: 'Alice (UK F)', gender: 'F' },
       { id: 'bf_emma', name: 'Emma (UK F)', gender: 'F' },
       { id: 'bf_isabella', name: 'Isabella (UK F)', gender: 'F' },
+      { id: 'bf_lily', name: 'Lily (UK F)', gender: 'F' },
+      // British Male (4)
+      { id: 'bm_daniel', name: 'Daniel (UK M)', gender: 'M' },
+      { id: 'bm_fable', name: 'Fable (UK M)', gender: 'M' },
       { id: 'bm_george', name: 'George (UK M)', gender: 'M' },
       { id: 'bm_lewis', name: 'Lewis (UK M)', gender: 'M' }
     ];
 
     const DEFAULT_VOICES = [
-      { id: 'v_aria', name: 'Aria', category: 'Narrative', accent: 'American', gender: 'F', custom: false, fav: true, seed: 'aria_sunset_v1', desc: 'Warm, expressive American storyteller built for audiobooks and calm narration.', blend: [{ id: 'af_heart', w: 70 }, { id: 'af_bella', w: 30 }], pitch: 1.02, speed: 0.98, warmth: 65, pause: 340 },
-      { id: 'v_marcus', name: 'Marcus', category: 'Documentary', accent: 'American', gender: 'M', custom: false, fav: false, seed: 'marcus_slate_v2', desc: 'Steady baritone with measured cadence for essays and documentaries.', blend: [{ id: 'am_michael', w: 75 }, { id: 'am_adam', w: 25 }], pitch: 0.91, speed: 0.96, warmth: 70, pause: 360 },
-      { id: 'v_arthur', name: 'Arthur', category: 'Narrative', accent: 'British', gender: 'M', custom: false, fav: true, seed: 'arthur_cobalt_v3', desc: 'Classic British timbre with crisp consonants and natural warmth.', blend: [{ id: 'bm_george', w: 80 }, { id: 'bm_lewis', w: 20 }], pitch: 0.93, speed: 0.94, warmth: 68, pause: 400 },
-      { id: 'v_clara', name: 'Clara', category: 'Podcast', accent: 'British', gender: 'F', custom: false, fav: false, seed: 'clara_plum_v4', desc: 'Bright, articulate British host voice suited for interviews and explainers.', blend: [{ id: 'bf_emma', w: 65 }, { id: 'bf_isabella', w: 35 }], pitch: 1.05, speed: 1.04, warmth: 54, pause: 260 },
-      { id: 'v_maya', name: 'Maya', category: 'Conversational', accent: 'American', gender: 'F', custom: false, fav: false, seed: 'maya_emerald_v5', desc: 'Relaxed, approachable tone great for YouTube guides and tutorials.', blend: [{ id: 'af_bella', w: 60 }, { id: 'af_sarah', w: 40 }], pitch: 1.04, speed: 1.02, warmth: 58, pause: 280 },
-      { id: 'v_leo', name: 'Leo', category: 'News', accent: 'Transatlantic', gender: 'M', custom: false, fav: false, seed: 'leo_copper_v6', desc: 'Balanced US/UK broadcast voice with tight rhythm and clear diction.', blend: [{ id: 'am_adam', w: 50 }, { id: 'bm_lewis', w: 50 }], pitch: 0.95, speed: 1.06, warmth: 48, pause: 220 }
+      // American Female (11)
+      { id: 'af_heart', name: 'Heart', category: 'Narrative', accent: 'American', gender: 'F', custom: false, fav: true, seed: 'k_af_heart', desc: 'Grade-A flagship American voice—warm, natural, and well-balanced for long narration.', blend: [{ id: 'af_heart', w: 100 }], pitch: 1.0, speed: 1.0, warmth: 58, pause: 320 },
+      { id: 'af_alloy', name: 'Alloy', category: 'Conversational', accent: 'American', gender: 'F', custom: false, fav: false, seed: 'k_af_alloy', desc: 'Clean, neutral American delivery for assistants and explainers.', blend: [{ id: 'af_alloy', w: 100 }], pitch: 1.0, speed: 1.0, warmth: 50, pause: 300 },
+      { id: 'af_aoede', name: 'Aoede', category: 'Narrative', accent: 'American', gender: 'F', custom: false, fav: false, seed: 'k_af_aoede', desc: 'Expressive, melodic tone suited for creative writing and storytelling.', blend: [{ id: 'af_aoede', w: 100 }], pitch: 1.0, speed: 0.98, warmth: 56, pause: 330 },
+      { id: 'af_bella', name: 'Bella', category: 'Podcast', accent: 'American', gender: 'F', custom: false, fav: true, seed: 'k_af_bella', desc: 'Friendly, bright American voice ideal for podcasts and YouTube videos.', blend: [{ id: 'af_bella', w: 100 }], pitch: 1.0, speed: 1.02, warmth: 54, pause: 280 },
+      { id: 'af_jessica', name: 'Jessica', category: 'Conversational', accent: 'American', gender: 'F', custom: false, fav: false, seed: 'k_af_jessica', desc: 'Upbeat, everyday conversational pacing for tutorials and casual scripts.', blend: [{ id: 'af_jessica', w: 100 }], pitch: 1.0, speed: 1.0, warmth: 52, pause: 290 },
+      { id: 'af_kore', name: 'Kore', category: 'Calm', accent: 'American', gender: 'F', custom: false, fav: false, seed: 'k_af_kore', desc: 'Composed, smooth tone for educational guides and calm reading.', blend: [{ id: 'af_kore', w: 100 }], pitch: 1.0, speed: 0.98, warmth: 55, pause: 320 },
+      { id: 'af_nicole', name: 'Nicole', category: 'Calm', accent: 'American', gender: 'F', custom: false, fav: false, seed: 'k_af_nicole', desc: 'Soft, intimate whisper-like American voice great for late-night narration.', blend: [{ id: 'af_nicole', w: 100 }], pitch: 1.0, speed: 0.95, warmth: 62, pause: 350 },
+      { id: 'af_nova', name: 'Nova', category: 'News', accent: 'American', gender: 'F', custom: false, fav: false, seed: 'k_af_nova', desc: 'Crisp, energetic broadcast voice suited for news and quick updates.', blend: [{ id: 'af_nova', w: 100 }], pitch: 1.0, speed: 1.03, warmth: 48, pause: 260 },
+      { id: 'af_river', name: 'River', category: 'Calm', accent: 'American', gender: 'F', custom: false, fav: false, seed: 'k_af_river', desc: 'Relaxed, flowing rhythm well suited for mindfulness and reflections.', blend: [{ id: 'af_river', w: 100 }], pitch: 1.0, speed: 0.96, warmth: 60, pause: 360 },
+      { id: 'af_sarah', name: 'Sarah', category: 'Documentary', accent: 'American', gender: 'F', custom: false, fav: false, seed: 'k_af_sarah', desc: 'Clear, steady articulation for documentaries and informative reading.', blend: [{ id: 'af_sarah', w: 100 }], pitch: 1.0, speed: 0.99, warmth: 54, pause: 320 },
+      { id: 'af_sky', name: 'Sky', category: 'Podcast', accent: 'American', gender: 'F', custom: false, fav: false, seed: 'k_af_sky', desc: 'Light, airy American delivery for casual intros and social content.', blend: [{ id: 'af_sky', w: 100 }], pitch: 1.0, speed: 1.02, warmth: 50, pause: 280 },
+      // American Male (9)
+      { id: 'am_adam', name: 'Adam', category: 'Narrative', accent: 'American', gender: 'M', custom: false, fav: true, seed: 'k_am_adam', desc: 'Classic, versatile American male narrator with clean everyday tone.', blend: [{ id: 'am_adam', w: 100 }], pitch: 1.0, speed: 1.0, warmth: 55, pause: 320 },
+      { id: 'am_echo', name: 'Echo', category: 'Conversational', accent: 'American', gender: 'M', custom: false, fav: false, seed: 'k_am_echo', desc: 'Smooth, balanced male voice suited for Q&A and tech guides.', blend: [{ id: 'am_echo', w: 100 }], pitch: 1.0, speed: 1.0, warmth: 52, pause: 300 },
+      { id: 'am_eric', name: 'Eric', category: 'News', accent: 'American', gender: 'M', custom: false, fav: false, seed: 'k_am_eric', desc: 'Direct, articulate delivery ideal for briefings and reports.', blend: [{ id: 'am_eric', w: 100 }], pitch: 1.0, speed: 1.02, warmth: 48, pause: 280 },
+      { id: 'am_fenrir', name: 'Fenrir', category: 'Energetic', accent: 'American', gender: 'M', custom: false, fav: false, seed: 'k_am_fenrir', desc: 'Strong, resonant American voice with dramatic presence.', blend: [{ id: 'am_fenrir', w: 100 }], pitch: 1.0, speed: 0.96, warmth: 62, pause: 340 },
+      { id: 'am_liam', name: 'Liam', category: 'Podcast', accent: 'American', gender: 'M', custom: false, fav: false, seed: 'k_am_liam', desc: 'Young, natural host voice for podcasts and creator videos.', blend: [{ id: 'am_liam', w: 100 }], pitch: 1.0, speed: 1.02, warmth: 52, pause: 280 },
+      { id: 'am_michael', name: 'Michael', category: 'Documentary', accent: 'American', gender: 'M', custom: false, fav: true, seed: 'k_am_michael', desc: 'Deep, grounded documentary narrator with measured pacing.', blend: [{ id: 'am_michael', w: 100 }], pitch: 1.0, speed: 0.97, warmth: 64, pause: 350 },
+      { id: 'am_onyx', name: 'Onyx', category: 'Documentary', accent: 'American', gender: 'M', custom: false, fav: false, seed: 'k_am_onyx', desc: 'Rich, low baritone built for serious storytelling and trailers.', blend: [{ id: 'am_onyx', w: 100 }], pitch: 1.0, speed: 0.95, warmth: 68, pause: 360 },
+      { id: 'am_puck', name: 'Puck', category: 'Energetic', accent: 'American', gender: 'M', custom: false, fav: false, seed: 'k_am_puck', desc: 'Playful, lively rhythm great for upbeat commentary.', blend: [{ id: 'am_puck', w: 100 }], pitch: 1.0, speed: 1.04, warmth: 50, pause: 260 },
+      { id: 'am_santa', name: 'Santa', category: 'Narrative', accent: 'American', gender: 'M', custom: false, fav: false, seed: 'k_am_santa', desc: 'Warm, jovial elder voice ideal for festive tales and characters.', blend: [{ id: 'am_santa', w: 100 }], pitch: 1.0, speed: 0.94, warmth: 70, pause: 360 },
+      // British Female (4)
+      { id: 'bf_alice', name: 'Alice', category: 'Narrative', accent: 'British', gender: 'F', custom: false, fav: false, seed: 'k_bf_alice', desc: 'Refined British narrator with gentle rhythm and crisp diction.', blend: [{ id: 'bf_alice', w: 100 }], pitch: 1.0, speed: 0.98, warmth: 56, pause: 330 },
+      { id: 'bf_emma', name: 'Emma', category: 'Podcast', accent: 'British', gender: 'F', custom: false, fav: true, seed: 'k_bf_emma', desc: 'Clear, polished British voice popular for explainers and audiobooks.', blend: [{ id: 'bf_emma', w: 100 }], pitch: 1.0, speed: 1.0, warmth: 54, pause: 310 },
+      { id: 'bf_isabella', name: 'Isabella', category: 'Calm', accent: 'British', gender: 'F', custom: false, fav: false, seed: 'k_bf_isabella', desc: 'Smooth, serene British timbre well suited for calm reading.', blend: [{ id: 'bf_isabella', w: 100 }], pitch: 1.0, speed: 0.96, warmth: 60, pause: 340 },
+      { id: 'bf_lily', name: 'Lily', category: 'Conversational', accent: 'British', gender: 'F', custom: false, fav: false, seed: 'k_bf_lily', desc: 'Natural, friendly British speaker for everyday guides and dialogue.', blend: [{ id: 'bf_lily', w: 100 }], pitch: 1.0, speed: 1.01, warmth: 54, pause: 290 },
+      // British Male (4)
+      { id: 'bm_daniel', name: 'Daniel', category: 'News', accent: 'British', gender: 'M', custom: false, fav: false, seed: 'k_bm_daniel', desc: 'Crisp, professional British broadcaster tone.', blend: [{ id: 'bm_daniel', w: 100 }], pitch: 1.0, speed: 1.01, warmth: 50, pause: 290 },
+      { id: 'bm_fable', name: 'Fable', category: 'Narrative', accent: 'British', gender: 'M', custom: false, fav: false, seed: 'k_bm_fable', desc: 'Expressive British storyteller with literary warmth.', blend: [{ id: 'bm_fable', w: 100 }], pitch: 1.0, speed: 0.97, warmth: 60, pause: 340 },
+      { id: 'bm_george', name: 'George', category: 'Documentary', accent: 'British', gender: 'M', custom: false, fav: true, seed: 'k_bm_george', desc: 'Classic warm British baritone for essays and history.', blend: [{ id: 'bm_george', w: 100 }], pitch: 1.0, speed: 0.95, warmth: 66, pause: 370 },
+      { id: 'bm_lewis', name: 'Lewis', category: 'Podcast', accent: 'British', gender: 'M', custom: false, fav: false, seed: 'k_bm_lewis', desc: 'Clear, modern British host voice for interviews and tutorials.', blend: [{ id: 'bm_lewis', w: 100 }], pitch: 1.0, speed: 1.0, warmth: 54, pause: 300 }
     ];
 
     const SAMPLES = {
@@ -841,9 +876,9 @@
 
     const state = {
       view: 'tts',
-      voices: loadJSON('vf2_voices', DEFAULT_VOICES),
+      voices: (() => { const saved = loadJSON('vf3_voices', null); if (Array.isArray(saved) && saved.length) return saved; const old = loadJSON('vf3_voices', []); const customs = Array.isArray(old) ? old.filter(x => x && x.custom) : []; return [...customs, ...DEFAULT_VOICES]; })(),
       history: loadJSON('vf2_history', []),
-      activeVoiceId: 'v_aria',
+      activeVoiceId: 'af_heart',
       format: 'mp3',
       libFilter: 'all',
       libQuery: '',
@@ -997,8 +1032,8 @@
       setOrb('inspOrbHost', v.seed);
       setOrb('dockOrbHost', v.seed);
       document.getElementById('composerVoiceName').textContent = v.name;
-      document.getElementById('inspVoiceName').textContent = v.name;
-      document.getElementById('inspVoiceMeta').textContent = `${v.category} · ${v.accent}`;
+      const _ivn = document.getElementById('inspVoiceName'); if (_ivn) _ivn.textContent = v.name;
+      const _ivm = document.getElementById('inspVoiceMeta'); if (_ivm) _ivm.textContent = `${v.category} · ${v.accent}`;
       document.getElementById('dockTitle').textContent = v.name;
       document.getElementById('slSpeed').value = v.speed ?? 1.0;
       document.getElementById('slPitch').value = v.pitch ?? 1.0;
@@ -1081,12 +1116,12 @@
 
       grid.querySelectorAll('.fav-btn').forEach(b => b.addEventListener('click', () => {
         const it = state.voices.find(x => x.id === b.dataset.id);
-        if (it) { it.fav = !it.fav; saveJSON('vf2_voices', state.voices); renderLibrary(); }
+        if (it) { it.fav = !it.fav; saveJSON('vf3_voices', state.voices); renderLibrary(); }
       }));
       grid.querySelectorAll('.del-btn').forEach(b => b.addEventListener('click', () => {
         state.voices = state.voices.filter(x => x.id !== b.dataset.id);
         if (state.activeVoiceId === b.dataset.id) state.activeVoiceId = state.voices[0].id;
-        saveJSON('vf2_voices', state.voices); syncActiveVoice(); updateCounts(); renderLibrary(); toast('Voice deleted.');
+        saveJSON('vf3_voices', state.voices); syncActiveVoice(); updateCounts(); renderLibrary(); toast('Voice deleted.');
       }));
       grid.querySelectorAll('.prev-btn').forEach(b => b.addEventListener('click', () => {
         const v = state.voices.find(x => x.id === b.dataset.id);
@@ -1192,7 +1227,7 @@
     document.getElementById('topDesignBtn').addEventListener('click', () => switchView('design'));
     document.getElementById('libCreateBtn').addEventListener('click', () => switchView('design'));
     document.getElementById('composerVoiceBtn').addEventListener('click', () => switchView('library'));
-    document.getElementById('inspVoiceCard').addEventListener('click', () => switchView('library'));
+    document.getElementById('inspVoiceCard')?.addEventListener('click', () => switchView('library'));
     document.getElementById('topExportBtn').addEventListener('click', exportVoices);
     document.getElementById('exportBtn').addEventListener('click', exportVoices);
 
@@ -1310,7 +1345,7 @@
       };
       state.voices.unshift(nv);
       state.activeVoiceId = nv.id;
-      saveJSON('vf2_voices', state.voices);
+      saveJSON('vf3_voices', state.voices);
       updateCounts(); syncActiveVoice();
       state.designOrbSeed = 'next_' + Date.now();
       document.getElementById('dName').value = randomVoiceName('M');
@@ -1352,7 +1387,7 @@
           const list = Array.isArray(p) ? p : p.voices;
           if (!Array.isArray(list) || !list.length) throw new Error();
           state.voices = list; state.activeVoiceId = list[0].id;
-          saveJSON('vf2_voices', list); syncActiveVoice(); updateCounts(); toast(`Imported ${list.length} voices.`);
+          saveJSON('vf3_voices', list); syncActiveVoice(); updateCounts(); toast(`Imported ${list.length} voices.`);
         } catch { toast('Invalid JSON file.'); }
       };
       r.readAsText(f);
@@ -1524,7 +1559,7 @@
 
     // Intercept clicks on composerVoiceBtn and inspVoiceCard (capture phase so they open bottom sheet)
     document.getElementById('composerVoiceBtn').addEventListener('click', (e) => { e.stopImmediatePropagation(); openVoiceSheet(); }, true);
-    document.getElementById('inspVoiceCard').addEventListener('click', (e) => { e.stopImmediatePropagation(); openVoiceSheet(); }, true);
+    document.getElementById('inspVoiceCard')?.addEventListener('click', (e) => { e.stopImmediatePropagation(); openVoiceSheet(); }, true);
     document.getElementById('closeVoiceSheetBtn').addEventListener('click', closeVoiceSheet);
     document.getElementById('voiceSheetBackdrop').addEventListener('click', (e) => { if (e.target.id === 'voiceSheetBackdrop') closeVoiceSheet(); });
     document.getElementById('sheetCreateVoiceBtn').addEventListener('click', () => { closeVoiceSheet(); switchView('design'); });
